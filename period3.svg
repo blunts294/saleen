@@ -3930,7 +3930,6 @@ if(!document.body){
                sharp, then let ABR drop fast if the line cannot keep up. */
             startLevel: -1,
             testBandwidth: true,
-            capLevelToPlayerSize: true,
             startFragPrefetch: true,
             abrEwmaDefaultEstimate: 8000000,
             abrBandWidthFactor: 0.95,
@@ -3947,6 +3946,11 @@ if(!document.body){
             if (done) return;
             done = true;
             window.clearTimeout(timer);
+            var cap = -1;
+            (player.levels || []).forEach(function (level, index) {
+              if (!level.height || level.height <= 1080) cap = index;
+            });
+            if (cap >= 0) player.autoLevelCapping = cap;
             resolve();
           });
           player.on(Hls.Events.ERROR, function (evt, data) {
