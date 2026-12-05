@@ -7,18 +7,24 @@ grid, and the trimmed popular shelf.
 
 ## Links (v18)
 
-- App: https://cdn.jsdelivr.net/gh/blunts294/saleen@v18.4/period3.svg
+- App: https://cdn.jsdelivr.net/gh/blunts294/saleen@v18.5/period3.svg
 - Untagged: https://cdn.jsdelivr.net/gh/blunts294/saleen/period3.svg
-- Class page: https://cdn.jsdelivr.net/gh/blunts294/saleen@v18.4/class.svg
+- Class page: https://cdn.jsdelivr.net/gh/blunts294/saleen@v18.5/class.svg
 
 Statically cuts files at about 64 KB and this build is 187 KB, so use jsDelivr
 for the app.
 
 ## What is in this build
 
-- **v18 playback and games, unchanged.** The player, mirrors, relay handling and
-  the GN Math game loader are exactly the v18 code, because that is the version
-  that worked.
+- **v18 playback and games, unchanged.** The mirrors, relay handling and the
+  GN Math game loader are exactly the v18 code, because that is the version that
+  worked.
+- **Custom movie player.** Movies play through the site's own HLS resolver in a
+  plain video element, with an in-app overlay instead of the native controls:
+  back arrow, title, year, rating and ENGLISH at the top left, settings and
+  picture-in-picture at the top centre, an ENGLISH badge at the top right, and
+  play/pause, time, seek, volume, fullscreen and a menu along the bottom. Space,
+  arrows, `F` and `M` work while it is open. No third-party embed and no ads.
 - **v21 Movies page.** The first title is a featured banner with its poster,
   year and a Play button; below it is the denser poster grid.
 - **Popular shelf.** Trending is the same 19 blockbusters and anime films that
