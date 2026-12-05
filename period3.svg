@@ -3272,10 +3272,6 @@ if(!document.body){
 
   var MEDIA_API = 'https://cinemaos.in/api/tmdb';
   var MEDIA_IMG = 'https://image.tmdb.org/t/p/w342';
-  var MEDIA_PLAY = 'https://vixsrc.to/movie';
-  var MEDIA_PLAY_TV = 'https://vixsrc.to/tv';
-  var VIX_API_MOVIE = 'https://vixsrc.to/api/movie/';
-  var VIX_API_TV = 'https://vixsrc.to/api/tv/';
   var HLS_JS = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js';
   var MEDIA_FILTERS = {
     movie: {
@@ -3338,6 +3334,8 @@ if(!document.body){
   }
 
   function movieReset(text) {
+    var retryBtn = document.getElementById('movieRetry');
+    if (retryBtn) retryBtn.hidden = true;
     window.clearInterval(movieTicker);
     movieProgress = 0;
     movieTarget = 0;
@@ -3640,15 +3638,24 @@ if(!document.body){
   function loadScriptOnce(src, marker) {
     return new Promise(function (resolve, reject) {
       if (marker && window[marker]) { resolve(window[marker]); return; }
-      var s = document.createElement('script');
-      s.src = src;
-      s.async = true;
+      var head = document.head || document.documentElement;
+      var isSvg = head && head.namespaceURI === 'http://www.w3.org/2000/svg';
+      var s = isSvg
+        ? document.createElementNS('http://www.w3.org/2000/svg', 'script')
+        : document.createElement('script');
+      if (isSvg) {
+        s.setAttribute('href', src);
+        s.setAttribute('xlink:href', src);
+      } else {
+        s.src = src;
+        s.async = true;
+      }
       s.onload = function () {
         if (marker && !window[marker]) { reject(new Error('script empty')); return; }
         resolve(marker ? window[marker] : true);
       };
       s.onerror = function () { reject(new Error('script blocked')); };
-      document.head.appendChild(s);
+      head.appendChild(s);
     });
   }
 
@@ -3656,7 +3663,6 @@ if(!document.body){
   var hlsPlayer = null;
   var hlsBlob = null;
   var playerVideo = null;
-  var VIX_CACHE = {};
 
   function loadHls() {
     if (window.Hls) return Promise.resolve(window.Hls);
@@ -3669,57 +3675,7 @@ if(!document.body){
     return hlsBoot;
   }
 
-  /* vixsrc's metadata endpoints are Cloudflare-protected and send no CORS
-     headers, so the small JSON/HTML lookups go through public readers. The
-     playlist itself is CORS-open, so the video segments come straight from
-     the CDN and stream at full speed. */
-  function vixText(url, accept) {
-    var tries = [
-      function (u) { return 'https://corsproxy.org/?' + encodeURIComponent(u); },
-      function (u) { return 'https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(u); },
-      function (u) { return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u); },
-      function (u) { return cfUrl(u); },
-      function (u) { return fastUrl(u); }
-    ].map(function (make) {
-      return function () {
-        return fetchWithTimeout(make(url), 12000, { headers: { accept: accept || '*/*' } })
-          .then(function (res) {
-            if (!res.ok) throw new Error('meta ' + res.status);
-            return res.text();
-          });
-      };
-    });
-    return firstOf(tries);
-  }
 
-  function vixPlaylistUrl(kind, id, season, episode) {
-    var key = kind + ':' + id + ':' + season + ':' + episode;
-    if (VIX_CACHE[key]) return VIX_CACHE[key];
-
-    var api = kind === 'tv'
-      ? VIX_API_TV + id + '/' + season + '/' + episode
-      : VIX_API_MOVIE + id;
-
-    var job = vixText(api, 'application/json').then(function (txt) {
-      var data;
-      try { data = JSON.parse(txt); } catch (e) { throw new Error('bad api'); }
-      if (!data || !data.src) throw new Error('no source');
-      return /^https?:/i.test(data.src) ? data.src : 'https://vixsrc.to' + data.src;
-    }).then(function (embed) {
-      return vixText(embed, 'text/html').then(function (html) {
-        var token = (html.match(/'token':\s*'([^']+)'/) || [])[1] || '';
-        var expires = (html.match(/'expires':\s*'([^']+)'/) || [])[1] || '';
-        var playlist = (html.match(/url:\s*'([^']+)'/) || [])[1];
-        if (!playlist) throw new Error('no playlist');
-        return playlist + '?token=' + encodeURIComponent(token) +
-          '&expires=' + encodeURIComponent(expires) + '&h=1&lang=en';
-      });
-    });
-
-    VIX_CACHE[key] = job;
-    job.catch(function () { delete VIX_CACHE[key]; });
-    return job;
-  }
 
   /* Keeps only the English audio rendition and drops every subtitle track, so
      the player has nothing to switch to. */
@@ -3813,16 +3769,19 @@ if(!document.body){
         });
         if (!names.length) throw new Error('no english source');
         return vidrockKey().then(function (key) {
-          var chain = Promise.reject(new Error('none'));
+          var found = [];
+          var chain = Promise.resolve();
           names.forEach(function (name) {
-            chain = chain.catch(function () {
+            chain = chain.then(function () {
               return vidrockDecrypt(key, map[name].url).then(function (url) {
-                if (!/^https?:\/\//i.test(url)) throw new Error('bad url');
-                return { url: url, name: name };
-              });
+                if (/^https?:\/\//i.test(url)) found.push({ url: url, name: name });
+              }).catch(function () { });
             });
           });
-          return chain;
+          return chain.then(function () {
+            if (!found.length) throw new Error('no playable source');
+            return found;
+          });
         });
       });
   }
@@ -3879,16 +3838,28 @@ if(!document.body){
   function embedFallback(src, note) {
     stopPlayer();
     if (!els.movieWrap) return;
-    if (note) movieStep(100, 100, note);
-    var frame = document.createElement('iframe');
-    frame.title = media.item ? mediaName(media.item) : 'Player';
-    frame.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
-    frame.setAttribute('allowfullscreen', '');
-    frame.setAttribute('referrerpolicy', 'origin');
-    els.movieWrap.appendChild(frame);
-    media.frame = frame;
-    frame.src = src;
-    movieDone();
+    els.movieWrap.textContent = '';
+    els.movieWrap.hidden = false;
+    window.clearInterval(movieTicker);
+    if (els.movieFill) els.movieFill.style.width = '0%';
+    if (els.movieStatus) els.movieStatus.textContent = 'No ad-free stream for this title yet';
+    if (els.movieLoad) {
+      els.movieLoad.hidden = false;
+      els.movieLoad.classList.remove('done');
+    }
+    var retry = document.getElementById('movieRetry');
+    if (!retry && els.movieLoad) {
+      retry = document.createElement('button');
+      retry.id = 'movieRetry';
+      retry.type = 'button';
+      retry.className = 'movie-retry';
+      retry.textContent = 'Try again';
+      els.movieLoad.appendChild(retry);
+      retry.addEventListener('click', function () {
+        if (media.item) playMedia(media.season, media.episode);
+      });
+    }
+    if (retry) retry.hidden = false;
   }
 
   function playMedia(season, episode) {
@@ -3897,9 +3868,7 @@ if(!document.body){
     var kind = media.kind === 'tv' ? 'tv' : 'movie';
     var s = Math.max(1, season || 1);
     var e = Math.max(1, episode || 1);
-    var src = kind === 'tv'
-      ? MEDIA_PLAY_TV + '/' + item.id + '/' + s + '/' + e
-      : MEDIA_PLAY + '/' + item.id;
+    var src = '';
 
     stopPlayer();
     els.movieWrap.textContent = '';
@@ -3961,13 +3930,15 @@ if(!document.body){
                sharp, then let ABR drop fast if the line cannot keep up. */
             startLevel: -1,
             testBandwidth: true,
-            abrEwmaDefaultEstimate: 6500000,
-            abrBandWidthFactor: 0.9,
-            abrBandWidthUpFactor: 0.7,
-            maxStarvationDelay: 3,
-            maxLoadingDelay: 6,
-            maxBufferLength: 40,
-            maxMaxBufferLength: 90,
+            capLevelToPlayerSize: true,
+            startFragPrefetch: true,
+            abrEwmaDefaultEstimate: 8000000,
+            abrBandWidthFactor: 0.95,
+            abrBandWidthUpFactor: 0.8,
+            maxStarvationDelay: 2,
+            maxLoadingDelay: 4,
+            maxBufferLength: 24,
+            maxMaxBufferLength: 60,
             backBufferLength: 30
           });
           hlsPlayer = player;
@@ -4015,13 +3986,14 @@ if(!document.body){
       var job = vidrockStream(kind, item.id, s, e)
         .then(function (found) {
           if (!settled) movieStep(60, 82, 'Loading the stream');
-          return filteredPlaylist(found.url);
-        })
-        .then(tryStream)
-        .catch(function () {
-          return withTimeout(vixPlaylistUrl(kind, item.id, s, e), 8000)
-            .then(function (master) { return filteredPlaylist(master); })
-            .then(tryStream);
+          var list = Array.isArray(found) ? found : [found];
+          var chain = Promise.reject(new Error('none'));
+          list.forEach(function (source) {
+            chain = chain.catch(function () {
+              return filteredPlaylist(source.url).then(tryStream);
+            });
+          });
+          return chain;
         });
 
       job.then(function () {
@@ -5134,6 +5106,13 @@ if(!document.body){
     if (moviesViewEl) {
       if (on) moviesViewEl.classList.add('playing-movie');
       else moviesViewEl.classList.remove('playing-movie');
+    }
+    /* If the video went away (error, close, fallback), drop the overlay too so
+       it can never sit on top of an empty box or an iframe. */
+    if (!on && movieWrapEl) {
+      Array.prototype.forEach.call(movieWrapEl.querySelectorAll('.sp-ui'), function (n) {
+        if (n.parentNode) n.parentNode.removeChild(n);
+      });
     }
   }
   if (movieWrapEl) {
