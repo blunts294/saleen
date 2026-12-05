@@ -1419,8 +1419,8 @@ if(!document.body){
   /* ---------------- typewriter ---------------- */
 
   var TYPED_LINES = [
-    '- Search the web or paste a link.',
-    '- Movies, TV and games in one place.'
+    '- Made by 762.',
+    '- Def not a proxy with movies and games \uD83D\uDC40.'
   ];
   var typeIndex = -1;
   var typePos = 0;
@@ -1475,11 +1475,7 @@ if(!document.body){
   function startTyping() {
     if (!els.typingText) return;
     window.clearTimeout(typeTimer);
-    typeIndex = pickLine();
-    typePos = 0;
-    typePhase = 'typing';
-    typeRender();
-    typeTimer = window.setTimeout(typeStep, 500);
+    els.typingText.textContent = 'saleen was made by a 15 year old kid \uD83D\uDE33';
   }
 
   function updateTitle() {
@@ -3273,7 +3269,9 @@ if(!document.body){
 
   function mediaPoster(item) {
     var path = item.poster_path || item.backdrop_path || '';
-    return path ? MEDIA_IMG + path : '';
+    if (!path) return '';
+    if (/^https?:/i.test(path) || path.indexOf('posters/') === 0) return path;
+    return MEDIA_IMG + path;
   }
 
   function mediaCountLabel(n) {
@@ -4122,6 +4120,7 @@ if(!document.body){
   var GAMES_CACHE_KEY = 'saleen.games.catalog.v3';
   var GAMES_CACHE_MS = 6 * 60 * 60 * 1000;
   var gameCatalog = null;
+  var FAMOUS_GAMES = [0, 1, 8, 10, 11, 12, 24, 27, 33, 35, 58, 82, 96, 108, 173, 177, 198, 272, 283, 368, 370, 490];
   var gameFrame = null;
 
   /* Covers: the resize CDN first (a few KB instead of ~100KB), then the raw
@@ -4369,7 +4368,7 @@ if(!document.body){
     if (els.gameFill) els.gameFill.style.width = '12%';
 
     loadGameCatalog().then(function (list) {
-      gameCatalog = list;
+      gameCatalog = list.filter(function (g) { return FAMOUS_GAMES.indexOf(g.id) >= 0; }); list = gameCatalog;
       if (els.gameFill) els.gameFill.style.width = '100%';
       renderGameGrid(list);
       if (els.gameLoad) els.gameLoad.classList.add('done');
@@ -4764,7 +4763,7 @@ if(!document.body){
      it trims the Trending shelf, adds the featured banner, removes the rail
      mark and the retired AI/Links/Music entries, and adds a tab cloak. */
 
-  var CURATED = [{"id":693134,"title":"Dune: Part Two","release_date":"2024-02-27","poster_path":"/6izwz7rsy95ARzTR3poZ8H6c5pp.jpg","backdrop_path":"/eZ239CUp1d6OryZEBPnO2n87gMG.jpg","vote_average":8.142},{"id":872585,"title":"Oppenheimer","release_date":"2023-07-19","poster_path":"/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg","backdrop_path":"/neeNHeXjMF5fXoCJRsOmkNGC7q.jpg","vote_average":8.022},{"id":346698,"title":"Barbie","release_date":"2023-07-19","poster_path":"/iuFNMS8U5cb6xfzi51Dbkovj7vM.jpg","backdrop_path":"/1esAE8sLJRWWFsLLeh5r3g2WanI.jpg","vote_average":6.902},{"id":533535,"title":"Deadpool & Wolverine","release_date":"2024-07-24","poster_path":"/8cdWjvZQUExUUTzyp4t6EDMubfO.jpg","backdrop_path":"/by8z9Fe8y7p4jo2YlW2SZDnptyT.jpg","vote_average":7.584},{"id":1022789,"title":"Inside Out 2","release_date":"2024-06-11","poster_path":"/vpnVM9B6NMmQpWeZvzLvDESb2QY.jpg","backdrop_path":"/p5ozvmdgsmbWe0H8Xk7Rc8SCwAB.jpg","vote_average":7.537},{"id":414906,"title":"The Batman","release_date":"2022-03-01","poster_path":"/74xTEgt7R36Fpooo50r9T25onhq.jpg","backdrop_path":"/rvtdN5XkWAfGX6xDuPL6yYS2seK.jpg","vote_average":7.675},{"id":361743,"title":"Top Gun: Maverick","release_date":"2022-05-21","poster_path":"/n0YuM4f5lvGAP6MAW2kBIzugXnc.jpg","backdrop_path":"/AaV1YIdWKnjAIAOe8UUKBFm327v.jpg","vote_average":8.154},{"id":76600,"title":"Avatar: The Way of Water","release_date":"2022-12-14","poster_path":"/t6HIqrRAclMCA60NsSmeqe9RmNV.jpg","backdrop_path":"/8rpDcsfLJypbO6vREc0547VKqEv.jpg","vote_average":7.577},{"id":634649,"title":"Spider-Man: No Way Home","release_date":"2021-12-15","poster_path":"/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg","backdrop_path":"/iQFcwSGbZXMkeyKrxbPnwnRo5fl.jpg","vote_average":7.944},{"id":603692,"title":"John Wick: Chapter 4","release_date":"2023-03-21","poster_path":"/vZloFAK7NmvMGKE7VkF5UHaz0I.jpg","backdrop_path":"/7I6VUdPj6tQECNHdviJkUHD2u89.jpg","vote_average":7.706},{"id":447365,"title":"Guardians of the Galaxy Vol. 3","release_date":"2023-05-03","poster_path":"/r2J02Z2OpNTctfOSN1Ydgii51I3.jpg","backdrop_path":"/5YZbUmjbMa3ClvSW1Wj3D6XGolb.jpg","vote_average":7.931},{"id":502356,"title":"The Super Mario Bros. Movie","release_date":"2023-04-05","poster_path":"/qNBAXBIQlnOThrVvA6mA2B5ggV6.jpg","backdrop_path":"/9n2tJBplPbgR2ca05hS5CKXwP2c.jpg","vote_average":7.582},{"id":129,"title":"Spirited Away","release_date":"2001-07-20","poster_path":"/jUo8cNmU400WtZiJss45HNXlQ2e.jpg","backdrop_path":"/dyJvKsNs2KP8qQnAXbRwDjblViy.jpg","vote_average":8.537},{"id":372058,"title":"Your Name.","release_date":"2016-07-01","poster_path":"/vfJFJPepRKapMd5G2ro7klIRysq.jpg","backdrop_path":"/mMtUybQ6hL24FXo0F3Z4j2KG7kZ.jpg","vote_average":8.5},{"id":635302,"title":"Demon Slayer -Kimetsu no Yaiba- The Movie: Mugen Train","release_date":"2020-10-16","poster_path":"/h8Rb9gBr48ODIwYUttZNYeMWeUU.jpg","backdrop_path":"/qjGrUmKW78MCFG8PTLDBp67S27p.jpg","vote_average":8.232},{"id":1311031,"title":"Demon Slayer: Kimetsu no Yaiba Infinity Castle","release_date":"2025-07-18","poster_path":"/fWVSwgjpT2D78VUh6X8UBd2rorW.jpg","backdrop_path":"/1RgPyOhN4DRs225BGTlHJqCudII.jpg","vote_average":8.799},{"id":378064,"title":"A Silent Voice: The Movie","release_date":"2016-09-17","poster_path":"/tuFaWiqX0TXoWu7DGNcmX3UW7sT.jpg","backdrop_path":"/5lAMQMWpXMsirvtLLvW7cJgEPkU.jpg","vote_average":8.398},{"id":592350,"title":"My Hero Academia: Heroes Rising","release_date":"2019-12-20","poster_path":"/kpWsIkfXrnQ1pmR79qAHHq7DPxc.jpg","backdrop_path":"/9guoVF7zayiiUq5ulKQpt375VIy.jpg","vote_average":8.1},{"id":317442,"title":"The Last: Naruto the Movie","release_date":"2014-12-06","poster_path":"/bAQ8O5Uw6FedtlCbJTutenzPVKd.jpg","backdrop_path":"/l8ubUlfzlB5R2j9cJ3CN7tj0gmd.jpg","vote_average":7.482}];
+  var CURATED = [{"id":693134,"title":"Dune: Part Two","release_date":"2024-02-27","poster_path":"posters/693134.jpg","backdrop_path":"posters/693134.jpg","vote_average":8.142},{"id":872585,"title":"Oppenheimer","release_date":"2023-07-19","poster_path":"posters/872585.jpg","backdrop_path":"posters/872585.jpg","vote_average":8.022},{"id":346698,"title":"Barbie","release_date":"2023-07-19","poster_path":"posters/346698.jpg","backdrop_path":"posters/346698.jpg","vote_average":6.902},{"id":533535,"title":"Deadpool & Wolverine","release_date":"2024-07-24","poster_path":"posters/533535.jpg","backdrop_path":"posters/533535.jpg","vote_average":7.584},{"id":1022789,"title":"Inside Out 2","release_date":"2024-06-11","poster_path":"posters/1022789.jpg","backdrop_path":"posters/1022789.jpg","vote_average":7.537},{"id":414906,"title":"The Batman","release_date":"2022-03-01","poster_path":"posters/414906.jpg","backdrop_path":"posters/414906.jpg","vote_average":7.675},{"id":361743,"title":"Top Gun: Maverick","release_date":"2022-05-21","poster_path":"posters/361743.jpg","backdrop_path":"posters/361743.jpg","vote_average":8.154},{"id":76600,"title":"Avatar: The Way of Water","release_date":"2022-12-14","poster_path":"posters/76600.jpg","backdrop_path":"posters/76600.jpg","vote_average":7.577},{"id":634649,"title":"Spider-Man: No Way Home","release_date":"2021-12-15","poster_path":"posters/634649.jpg","backdrop_path":"posters/634649.jpg","vote_average":7.944},{"id":603692,"title":"John Wick: Chapter 4","release_date":"2023-03-21","poster_path":"posters/603692.jpg","backdrop_path":"posters/603692.jpg","vote_average":7.706},{"id":447365,"title":"Guardians of the Galaxy Vol. 3","release_date":"2023-05-03","poster_path":"posters/447365.jpg","backdrop_path":"posters/447365.jpg","vote_average":7.931},{"id":502356,"title":"The Super Mario Bros. Movie","release_date":"2023-04-05","poster_path":"posters/502356.jpg","backdrop_path":"posters/502356.jpg","vote_average":7.582}];
 
   /* v21 pinned these titles to the top of Trending. The v18 engine fetches the
      live feed itself, so answer just that one request with the pinned shelf.
@@ -4800,44 +4799,6 @@ if(!document.body){
     return n;
   }
 
-  var grid = null, spot = null, shell = null, lastKey = '';
-
-  function ensureSpot() {
-    grid = grid || $('#mediaGrid');
-    if (!grid) return false;
-    shell = grid.parentNode;
-    if (!spot || !spot.parentNode) {
-      spot = el('div', 'media-spot');
-      spot.id = 'mediaSpot';
-      spot.hidden = true;
-      shell.insertBefore(spot, grid);
-    }
-    return true;
-  }
-
-  function activeFilter() {
-    var c = document.querySelector('#mediaFilters .media-chip[aria-pressed="true"]');
-    return c ? (c.getAttribute('data-filter') || '') : '';
-  }
-
-  function searchText() {
-    var q = $('#mediaSearch');
-    return q ? String(q.value || '').trim() : '';
-  }
-
-  function cards() {
-    var out = [];
-    if (!grid) return out;
-    var nodes = grid.querySelectorAll('.media-card');
-    for (var i = 0; i < nodes.length; i++) out.push(nodes[i]);
-    return out;
-  }
-
-  function isMoviesView() {
-    var t = $('#mediaTitle');
-    return !t || /movie/i.test(String(t.textContent || ''));
-  }
-
   /* Lazy images do not always load inside an SVG foreignObject, so switch the
      poster and game covers to eager once they exist. */
   function eagerArt() {
@@ -4848,74 +4809,6 @@ if(!document.body){
       imgs[i].loading = 'eager';
       try { imgs[i].src = imgs[i].src; } catch (e) {}
     }
-  }
-
-  function applyShelf() {
-    if (!ensureSpot()) return;
-    eagerArt();
-    /* Trending already arrives as the 19 pinned titles, so there is nothing
-       to hide. This only keeps the featured banner in sync. */
-    renderSpot();
-  }
-
-  function visibleCard() {
-    var list = cards();
-    for (var i = 0; i < list.length; i++) {
-      var c = list[i];
-      if (c && c.style && c.style.display !== 'none' && c.offsetParent !== null) return c;
-    }
-    return null;
-  }
-
-  function renderSpot() {
-    if (!ensureSpot()) return;
-    var wrap = $('#movieWrap');
-    var player = (wrap && !wrap.hidden) || !grid || grid.hidden;
-    var card = player ? null : visibleCard();
-    if (!card) {
-      spot.hidden = true;
-      shell.classList.remove('has-spot');
-      return;
-    }
-
-    var name = txt(card, '.media-name');
-    var year = txt(card, '.media-year');
-    var img = card.querySelector('.media-art img');
-    var src = img ? (img.getAttribute('src') || '') : '';
-    var key = name + '|' + year + '|' + src;
-
-    if (key === lastKey && !spot.hidden) {
-      spot.hidden = false;
-      shell.classList.add('has-spot');
-      return;
-    }
-    lastKey = key;
-
-    spot.textContent = '';
-    var bg = el('div', 'spot-bg');
-    if (src) bg.style.backgroundImage = "url('" + src.replace(/'/g, '%27') + "')";
-
-    var body = el('div', 'spot-body');
-    var actions = el('div', 'spot-actions');
-
-    var play = el('button', 'spot-play', 'Play');
-    play.type = 'button';
-    var info = el('button', 'spot-info-btn', 'More info');
-    info.type = 'button';
-    function open() { card.click(); }
-    play.addEventListener('click', open);
-    info.addEventListener('click', open);
-    actions.appendChild(play);
-    actions.appendChild(info);
-
-    body.appendChild(el('p', 'spot-kicker', 'Featured'));
-    body.appendChild(el('h3', 'spot-title', name || 'Featured'));
-    body.appendChild(el('p', 'spot-meta', [year, 'Film'].filter(Boolean).join('  \u00b7  ')));
-    body.appendChild(actions);
-    spot.appendChild(bg);
-    spot.appendChild(body);
-    spot.hidden = false;
-    shell.classList.add('has-spot');
   }
 
   /* ---------- cloak ---------- */
@@ -5036,6 +4929,14 @@ if(!document.body){
       var n = document.getElementById(id);
       if (n && n.parentNode) n.parentNode.removeChild(n);
     });
+    /* Only the famous shelf is kept, so the live Popular/Top rated feeds and
+       the search box (which would pull the whole catalogue back in) are gone. */
+    ['popular', 'top'].forEach(function (f) {
+      var c = document.querySelector('#mediaFilters .media-chip[data-filter="' + f + '"]');
+      if (c && c.parentNode) c.parentNode.removeChild(c);
+    });
+    var mediaSearch = document.getElementById('mediaSearch');
+    if (mediaSearch) mediaSearch.style.display = 'none';
     var ai = document.getElementById('aiView');
     if (ai) ai.hidden = true;
     var links = document.getElementById('linksView');
@@ -5045,28 +4946,13 @@ if(!document.body){
 
   function boot() {
     strip();
-    if (!ensureSpot()) return;
-
-    var obs = new MutationObserver(function (muts) {
-      var structural = false;
-      for (var i = 0; i < muts.length; i++) {
-        if (muts[i].type === 'childList') { structural = true; break; }
-      }
-      if (structural) applyShelf(); else renderSpot();
-    });
-    obs.observe(grid, { childList: true, attributes: true, attributeFilter: ['hidden'] });
-    var wrap = $('#movieWrap');
-    if (wrap) obs.observe(wrap, { attributes: true, attributeFilter: ['hidden'] });
-    var filters = $('#mediaFilters');
-    if (filters) obs.observe(filters, { attributes: true, subtree: true, attributeFilter: ['aria-pressed'] });
-    var views = document.getElementById('moviesView');
-    if (views) obs.observe(views, { attributes: true, attributeFilter: ['hidden'] });
-    var search = $('#mediaSearch');
-    if (search) search.addEventListener('input', applyShelf);
-
-    applyShelf();
-    window.setTimeout(applyShelf, 500);
-    window.setTimeout(applyShelf, 1600);
+    eagerArt();
+    var grid = $('#mediaGrid');
+    if (grid) {
+      new MutationObserver(eagerArt).observe(grid, { childList: true, subtree: true });
+    }
+    window.setTimeout(eagerArt, 600);
+    window.setTimeout(eagerArt, 2000);
   }
 
   if (document.readyState === 'loading') {
