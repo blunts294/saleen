@@ -925,6 +925,7 @@ button{cursor:pointer}
 ::selection{background:rgba(201,206,214,.20) !important;color:#fff}
 .hero-logo{background:#1a1a1f !important;box-shadow:inset 0 0 0 1px #2a2a31 !important}
 .hero-logo svg{stroke:#c9ced6 !important}
+.typing-caret{display:none !important}
 /* ---------- tab cloak ---------- */
 #cloakView{
   position:fixed;inset:0;z-index:99999;overflow:auto;
@@ -1090,7 +1091,6 @@ if(!document.body){
           </button>
         </form>
 
-        <p class="hero-note">Search the web, or pick a movie or game.</p>
         <div class="hero-apps">
           <button class="hero-app" type="button" data-open="https://www.tiktok.com/">
             <span class="app-ico" aria-hidden="true">
@@ -1475,7 +1475,7 @@ if(!document.body){
   function startTyping() {
     if (!els.typingText) return;
     window.clearTimeout(typeTimer);
-    els.typingText.textContent = 'saleen was made by a 15 year old kid \uD83D\uDE33';
+    els.typingText.textContent = 'saleen is very very high in quality \uD83D\uDC40';
   }
 
   function updateTitle() {

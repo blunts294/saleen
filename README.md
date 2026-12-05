@@ -7,9 +7,9 @@ grid, and the trimmed popular shelf.
 
 ## Links (v18)
 
-- App: https://cdn.jsdelivr.net/gh/blunts294/saleen@v18.1/period3.svg
+- App: https://cdn.jsdelivr.net/gh/blunts294/saleen@v18.3/period3.svg
 - Untagged: https://cdn.jsdelivr.net/gh/blunts294/saleen/period3.svg
-- Class page: https://cdn.jsdelivr.net/gh/blunts294/saleen@v18.1/class.svg
+- Class page: https://cdn.jsdelivr.net/gh/blunts294/saleen@v18.3/class.svg
 
 Statically cuts files at about 64 KB and this build is 187 KB, so use jsDelivr
 for the app.
