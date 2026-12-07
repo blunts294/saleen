@@ -30,6 +30,9 @@
   --r:9px;
   --r-lg:13px;
   --rail-w:248px;
+  /* The car-only logo. The build step replaces this placeholder with a
+     base64 WebP cut-out of the Saleen S7. */
+  --car-logo:url("data:image/webp;base64,UklGRrQwAABXRUJQVlA4WAoAAAAQAAAAZwEAcQAAQUxQSKwKAAAB10cmbbPWv+udNRAROUKRSySx9AnGbdtIsjJ+7ab/hpM5K4jo/wRol3Ycp3bJsn0kgb9nA+DA4Ka9Q1zin6p+d9YtKR7yU1iS/QxR/IxD0jvR+BWKOJk2Yy83pAWRrCdAOQk6C1/4/y9u4v/f/THxtKVCDZdSnPWFN/Tt7u7u7m5HH3c9eru7u7s7sI4s9t4Ki9Z1HgdJJpNAk/l8jiJiAvg/eFVyUqUSE6PKOBkSYEoDMh05l2jm8mKZsAwqcXIjwJSq2N3ByoFMy/auMpy7c0bA4tFbJ0U45xKkJEYSZXMr1nTRu3Pbatr70ql8QNlw2gDhqT+ck2YPHpoWM5OAEhYJIJXp3N1P/87N/WrpzFHe5UTFcEksnbl1Uj5z1/EeElUJSLd27X3FO9Yf6HO+VQAuJyq6gqg8e/nM/z6uP0hIBAZa1u7d07JzRyGTBnCJysXpSoKFUz/+1B8WFYOUMAhDJt+//Yab9vQpAAyIejWIuV986IeXY7ATBRnyfVt392/f3l8ADKLurfDoR74xmhYEvd0VNL0qj5UMCEx2YNu2G3auLqTBiCv33t8cbc+YYN3qSpdf9/R1KdwwqXauM6mCwEB24AGP3t3ZAhjEFWx5IR1Q5c0P2b9/R7FhugqrnCHV1rt2x8Nv7gaDuNItyjoKdB141g43RkoHrpXChbpKb3nyi15UEp48uXLP9Vs29nQII67OMqn+lYAaoPZHDoa1Cu78Xj1p/yfuHh0rUYpgS1casLiKy9iAJTU0cvvDBq3aOPW1tyLXiZx78BPyRDaIq7yAD//g9CKNrjJOuTaQEXUrUu1pRxLLo8/+5tt3TA9fUFVuKMBWbSzqVThk166UIi2fHh2Z/v7HRqoS4AZC1Fj1oBKbVM9NLxgSy7EFjHzmK3dOR/MigNww1KWiqYIjuITOwd377rsxwzJt0NTh31yIpJmjF4KpuyflhimbdaAIdgVUIdVWJOhfv3doU2ea5dxifklRWDg7FZz/2jdOW43S9od+4RIR06vay2TW95VzdssaqX9tZwGs5QwjYhz97qf+MK2GSGx8wxe/O7oq5zLa9OB1Apzu7VQZVEhTaiSWe8eguUOf/BoN8+RtY+taK6zoCajeJaIxtRj+TG+qQbKI7upEY2tNbmlxY4SjiYbbymbaW9FyZ8A1a/iN1q0VXuZSoQxubhCZPMv94rnFJe4NaXpt4+XMXPjiwRSv+uywmx0k10a6ysHMrefhRfd/011udkoNissGdHVDwNLpT35+Gjc/2MSd27yjbfh341e3sho/OUfza1xol2MpPOoFe1qO//N35656cr4/1wQhtw+2xCHnH/YouPHl7zosX+Vg4P5F1PyAWjPEWuywCXZuomrVyvXn1IGbZJphYxvhaGLNRgm6hrrPKZpdK6Q6E+vv34maIgQGFMlhZucaEIUnPe8Lw2GklMrkurJmxfqJsdXdmhzu7AY0fmo6vDgBSPWE9g0Fpml2qv226UjqeeALuxGw4Q0//u6pMELLtjYD7tjearesnzi7qktTox1dJZOn5xaO3nX/gRz1rd5Omun0tu/fvhilfeghm1KUXf2s4QuOkOvPUZLOEfPC+MEvv2p3G6ojTJM9cTmMku3KUtEiXscl4N7bfvKZk6h+mm2LKq0K4HgUF0Zw/mMfuBsnFLgKcSUbnf/+x1upU+Fm6+pqzd+2fyBdF6K1L53glA7cvLsL1S7ofvrjsyjJMW3bWydxrXL7X/WO7SLZFZpe6lCNMvve+uwNIvF12D5YcE2yD37bgbRJgoPWNIpPdD1jf4ASIcC24oKleZMUi1LHZC4dncMJEYZwAcUDi8PjJMdi/uR5YpZPnE2QsEfPG8cCF84lSYiwpUMxnT0WKkECr+yatmIw08NzOFEKJk/Noepg/q6LJMzh3X+JRT7114TJGvt2jljvOZkwgY8PSdWZiwcvy8kSc//ZjapCs788RsJs3fqkdAxw/JZQyRLMfGEQVWUu/HIEJ0ue/+trW6lebHzEKitRgp4X3F/VQeZ++wISZu16cDuqSnTf2O2EyekDO4hR2nh9ESVKMHifgqvDxaFBkmV5xaN2oOqgu0coSQJtXCliFOpqsxMlgozjALbtzaJEaeXDN8bjrj0rkiUxd3ECxQDpuXsXkyTMPT8m5uljl4WdII1/PON4mF0MF1BihPh2L4pFBJN3nZlBSZG5bTMxm/lT3/ra0fmkCE3ct2jFAmL4tz8bS4zMw3YSv5hYKGacEGnr1hog8m+9VskQZDI4PsTDntdqJUNBIU1N+zaHJEKiZXsrqgWT04RJEE5356h1ti1wAgShaxSw5qnrrSSos7NGctdrH0gCLK5/5hrXBAfPfEbKSnyg96XPbkO1gF0Pa0+E3HeggxqntgwGJMJBUCPRcWADSoLqUDv2pJyIOVNIkZBb2bQSMYI1XUvJmNrO/3k8EQNtef1zWxoVg5oJP+J/N1r1YkDLhwOwmwgG//ZxaeJ2VQIwiskIHElXmqbOtKxGuEmAzIv/tiNUPKLqmfNubw1wOVUDoRVEwoCunPDIj4/nb7yEUbPA0/5lDTHPLwiYGZutMPWbPywObr1uZ7EcBlWyJm65ZTo/uNKQ6ysCTucArCvllm+kuXTrXT/59B3zTcPOx97Q6jg0f3QE0PjRKZWbO3OJbNuOh+/JhCvWZ4O2HOAKOv7Z7xydz/S1gYuD7Qb3b8uyaksBR1A9zf90gWDhxKWPvOUzf57GMXg5cc1UNyp0ZYg1vDhVEoZEFIYVnYE7NuTy2/fubgtS5Rbu/MDnLlI5CAy0dKS0/uEP3VaIUMfW0mRGIeLc6eHj40LVWODlwqK2ssK6qb2iGIQpq7aBfX09ezYVgKXfvu+XE4pgInZc88ib1nYLwpOjgxvTBtUHyBZGAkT14XQIrpmR0ZVlxMKMa+JUUKgf1chUrXKGdLq4aWubYfHGABFVEUzHqg1rAlg8NrLrOQ8vglF9RJW2/M+z2q0o4eivbtl2v7WBy6jEKIIRYFHWqgsjjKoxYu7Ub44v1ITg5K8n6uaKFQYQtRWGwIDRje+9abx3BY4mwBVUxsJGEQjY9TePEZXlg9/80WjP/Z+zd0UZDAJXEmBQeDmTP6/uANeBYCkFOJrg8q0HTxdTqg2YZVBgShUfCAwgnH1k36mbHrWrNRoGVSi1wA6CpSgo9di/2xZh6dCP8rOQ3fWwh29N41RbBuan8oVKS7NBXnD+lz/pXP371CPvt5I69Nnbj3VsHugg+tLIHb8caxeNeJBfnG/d9YRHtLZzR3ZbkXD0+OqBNMyOTwbpYwt7+mS0OFtIMX5HSwpHoOvp+yppdrSALFPcPpDBhe09aPTY6o2qMDGcW5fCt33zeK5wyQOP3a3aaeZPvx3Nrx3akYqkid/88R5AbsAAmd7B4ubg97l93V66/dYNj9mZnfjTHWOp4vHZoacP5Xz6x8euG7r4vbOtRA/yRVVwLkNZmdKgNQezU4UiFRdng4JgapqyxWIdsDSxABSKQSQWx5cQNg26MKRZJJvGc6F6etOzI+NGJr33mesnvv+j82sfcGkFdakyJnZZGJn6FGCqFiGNvMAIAwhTKiyc6iwuXJiDrJGrUSRXqKgSKwZTVvVhAFVlmkSBQSUmqiyDSbYF5v83AlZQOCDiJQAAEIYAnQEqaAFyAD49GotEIiGhFMnmGCADxLKiHKgrGUooy9PsN6KIp+R/GqOPdO+AZi/w/fG/5XrA8VrqAf2j/qeq79o/2Z9571A/3D1DP0P6370DP4Z/MfTr/ar4cP7T/wf2++AP+Q/0b/d/n/otH8p9Bvir+G/JXzn8eHrj98/cz+8+5zl769/5/8xvdD+T/fj8//iv8P/x/8F7q/8vw7+M/+T/ffYF/H/57/o/zL9z76juXNf/zn/Q/vPsEez31f/Zf4r96f8L8RPxPnF9kP9L+an0Af0T+g/5n81v71/////8RPhXed/4T7T/sD/mX9U/1X+F/x3/o/1P02f1//c/zn5se7D8+/z//d/03wHfy3+qf7P/B/vV/i///9cntA/cf2NP1mOsPYvh31N7gG1tdB+PXcggRrhB9rfy1r2gd9SvE8HuqTquedjSmDDw8HXPl2xhdZm35lLM/M6cDs12OsKHsGQIQhCEIQZE10gVomUn9vP87DPpSceHniBF1uvaPCrcFA8R59dkWw4/WzwCNP1YfDVQx3jzXCmxTnuEtkziUGU52jp6M8KGyTaR3cG8QiHiNU8jUQqZoVt09FwaLFQoU+CiSVTwohIFc5znOTXu4dR6WgsX79GaireMfu3aZ/KS9UPxHml+gu4h5iSrgpzdchZGJ1T2S+6kAab38/ObfEeeC1Pzc+KENYRHJfvwR6xhUY9xz6PNtpVCWGkyQfw/bhkKasOv6lH3CCJtuf/4cnHW5RVf+FJXJFNTVhO8sRdJ0gNwwHkQaJphkdx+5nJIFNXQ2mYNZGFUxIvt824q0WGyyZfBVE8vbOEuEeHf3+Jls/+UOF/Ds9t6Y1cIV5abKK3LssCXGmGlUN1d1OsYhGVYusgBZXXDX/3Ro7KhC9MSLLu9OE8ZJ8CjLZuEBvN3QnLdIZseT4wOo0HGTTENR15feHQ7jyJ1c6a2IpoSvuUe+Hf8ZqZYTQGPnjRfiY97DgyV2lLDdB3RL41V0uwzFeoCZyjIZThdMX1cI5TSdO2zbPusPdMrZJlqbdOAB0M3sv76uMpm5GQ4eUlMvyS+hHuXVGyre4GWxJr9fsL1aNgU/718jrgs7ybETryy0QEc9NwRay2Ayyu/r50q5v1srlTdu9AQteABPbYx+4wfHsyeYEJWSW6cgEczXYNnGNqRopuIZZcjFwPgWBBmGWtIZ2rMLNqYNcaFnIsPlRjz53C1AQUf23Pvu89ivn74Ht88qEftY1qk4ddSHxC+uF58HYaX1D8bCvPv96RhZ2ONyLxhEYmzPOVxlcY0L9LhtilW1S/j6y6n7uo2wzESvfVdHSOHhCHS+k0yflLbCzjyrbJk2URw9RXRVlbTmOza/+avhcooZ+TsZ/2ftqqLa0RuURY8oxR5IITpAr44h0QeFKt0TnOd7rr1XgSFnZPmlnBwNMbtAAD+/gE4BeqJLXaWdXuMoD7Gco/sttY6J+sqv+rs3m3t41kdIG7QknyDy7OBTkQVVug36xmY1uLD20iGjEkPZt7gpKRtUJ3xzWDfqD5MGOTEAG7PCICqZItzHXKraE8fvSFDniKjHTcXd4pAofHXGoFApJfrcPl02FsUSAhsL5JLgdtnzQ4oS/3VTQbG1ruHJA8zbfckF2V80qnopfVLNuRmRcj03U1Zbmsvz1oGLOBOdPZozb/WSpIf+GkezyzxBMnGAM1IPF2i77KWp3owGMf5L+8xZW9dgKyXX6zelz5oABy1KUTdKyiF734iLHSEMkG4vdJJ/DMD/EOvM8wE9lPCJZsl70qONXbNE8NO2tz6t2QytTV2NBwsFxZB/n/F5aZJItPr/JeS3tuywFllBsr95PJ1X8kKSfOzX3kbgEBS6F/ojw3FzDaHvVgFRE01TySfJdsv6Y7/kINpd34yoMcr/SCRZ3ArMhj2qLb5QmBvQf7ChXuVxhiT7ymV8L1Ra6kSz6ftJhalg70dswOWqQn/9lsgV76uW6O45pNWMnsnnw8gwkOgdrF/bqslHo7rpnQlP5AkumeI4Wlzb8SGxNO709aV3FgBub+HagvDmbmsDqvYe4JqAUiNfWJR94q2Q7dsoeMZuv1DfItQnK/Rt4b+UXdXIapacHWeBHxyk9/8mziyPX/If7Rw/kpwRrsa6P/le8ixegkszSY2gmTxqLkqLsSe+viWpPqLfKCUgIJzdk5jcm/UGEMnnQWffKyV6Mch7vzjDQeILIVa7BaAvp5hb6YRVdKELekYzKysl/oNwuzPElzRP9kX7pFilzfI1v+YpHGtAjPe0YdDi9dxW6ZNtDRh8/5ZLK6jmEr0tykNCeI1gtt0awXYL2j1z9UfLGBHcsaqff+K9NKCuR9sXYDJbncnF3B0zdqZst8VKDAdTjPqwQgDrao51ZioM2bo3E6sGmcJX2Zp2izZAregb233eemywyM5fBu/y3EZY5oJtUkQGeefvggAAPiYwQJB6DsWBmQf/9wLwRjw9lFOkhyYGpniQaX+RDF0xuRZg1ft+rF/GcOkWP1QS0X9jGNl/l+ZO5A9sQrDZemNPJHW3B9IRlKcyl9AOgc39QmkOnr1Jt85SMDUoBP4yrkY4GsKFgXB1qwBoc4ayjVaPusM3JQrqPYEU1ogWvecCnQZ1+zHYVS257T6DT70GqEEbZ2ObaCG0JKeOlXx6UAO39zNQ5Z3bLQy//z721GWicvpcXRWPZgGIlaDYKcfizfT93DZR9a3Erst+GC08UpY1Fh7cV9gQ056IwkRa59ZZVXXISxRJzmGQ7jz/JJ/zzLi/gV/zBCWrZd22zR307byQebDEWKJkr1jIo321G8RjK5VVZ9i/xkYx3aW+YSAb0vIeGIPR3QUetXtCMmF/8k6kybhTLUqPUYIrXX4Tmiueb1xOaCJuP8vyE+cpESemaifIlOGGF1mM6h1toxaElgxHUGW5lwuENvifen2Y5kxrnhH95IcauqHqV5LcRS9/b8jHUOlCwDAc6JUaM2W+Sl3fHZ7HpxwW0b0B0biCXGdCHpaebLmHy6X/aXqX7NLkYYY+Pm7jc6hgci3o1+pytXU1tSaKdCNk2MpDrb2Jfh2hWdMYRjuODMp6Y8yy7uWQYlENrLi7ExwV4d7uO2AnVBmobvuhVy5Qyag3aD5xO44PdY5IwjKXAQK5WmYam4ZVomcjTT5O0gxQ+3fJKOz5CCtWDCNMMUe0LsFIM0EQhPJkaaTSND8iQctVygTNOz0T0YYwxHHrLF37+VpwJdUq/XouN8ijR0fRsFdY3B3hXR2vS0ZKZtB1f2l+bTwGqR/RZz/rD3glCHuuar44ypcLULc7xD7K8m1lZjdBAt8RIBzkoOq/JRnsAUjg8ZEcKHDZD4fkMMPvMrsPu4hLiLP0MIxKA1lSrVZ2jI3qpfVL5WydRfuP6BG9X0+n8moPrko8vNluT9s2nreG1dVGjHK0b3V5DZqeHflKnVDsaOIb/sFKF1zZvCc90PPBDO9x8UPQTJhLfIplncptlYHy3iNsBRLB9BNkVNmsQYVVbm5ym/JSZyq8BiZ+Ga8rD078zNxvYzSmmErQYoxzx5fpkEp3Mg7nxaEmPxaEQka6iHnTKXJe3q+VYqjKTVN37fnVbUfq1P980cFub1crEFU5khd3r8Gx8l6iuJhHPA5vY3OtFPwK7vxcTbPaYeg7mBNjfEnbbag5HgMao/hTnxEjZTgra6mqO6xsXydQqxdNS5ZUI4kGi9jee4wvtOdu93H+XN985XDyIA2psuXXjIE302c9P+2K1H2NVnTu3VWF5Tin/DWdcCAR8r7BLLkroG7N+WVTcfHyCPEfzKqlEQA8S3aVC2hIZVmW9k62okqVuVGfSwsoBAAGSyM6/0DcaYr6lOwuPFOklTEMq3fDj3fzOt9nDJ1PS99hCU0Gis4sV6eEXbtczR1xJaBN1EOVdwdeALsMZuomiYmP1Y8Qm8Ai10gNCXb23HfV05l5hiX/nQsNzo77gPEqaBTnpmx6e62TJzhGOsphkI4GaPxgg2D8OsOdMSDUKTpKPG324YGJRloLbc7tFN/blHHCz+qCbVHRx1S+Un5QPr1EdqNttLOx7FZM0M7UIB70uWVlIR/k8quaGFF5A3GivEOfXAVLOnN9w48jUi37OZdGxcUlIvmqdHugob3y4Ylb+WKPfjmWrHEFfF9yeEV/6Vhe3DMiaPG0NbHgAwMMBXnWHmoum+3fN080J3B2WmnW1PrthdEtFRrLTbH6wT7/f1k76pmv+h9mUkxoZdvf8GqDp0W2CsWVT2g36tBbPTuK21zEtSqI7/VB6a5BqR64FOzlubfcHn/t2x3ZEM9p9oLYhq7lDff1MDC/X/veR/piVxefJ5CBtZwOPB4GA4wjXOQqtXDQ1rYwc2+T3BNMmzF/bbsfPljis4WETQuF/1s9khfw2+BfbK6f5uR78kc/WnRJzJ/rUr4xY3PT0hKdtGBIobE22FcAIpZp8wZbsJumC0xg2SUfsldHwfxnhbFtsphTYMf04ZoCzl3Bq0+QO4ADayLyAS+JZ5fifR4K7LhPVeeuVtXRO0ND5AssQub6d4YRKAHs5bRcYTSu/LHlHCtM3ehBOeWjwQS/LB//eJ1UBLlwt8wLgYmpWfPm7oYdnHnbaUlGNROA9TPKOLropQn0rhruXsWh88aT7+Y6Ry1AZfEZaNqXW2kttsCwQhP9eCeU4sHFkiBqVX9Q2MJ9PoTjZdIr+e32oRI32DlzaaeVDhbY1YsCp4WTrFJXo/TLgOZvzZIGEZx27HolfF1Gr6jTLnh2h2OR5/jm8P8EsPDFuL1eqRkJWyBKA8l1Jewy5N0wz069CR9qPloiv6qP22OTNzS2l2OKkekVFO+DAewTzX+Rn+8yuLMoo8xbWa65PyjaJvJXHcC1MUt6VRa7UzsqO0aSvOw5xM8vWvb7NFE1wZhd3E6W2SKumMQCZRoZELELtHVibJ3ff2iVCBnjFhukHCCsW54heFS6JKF/Q+02VMI7bWpeHK6XyQdGadkBBxLnZQDKUsAuAPxMFd+pkZpvD0KabpEPzNKAm1bEbTom9EUgSuK/mmlWbvhwrB+wioDjOXCwNJFMJWhN/0bpxRn3SNkqxuQoBW3y+mZuQvksQ4/A0gy37Srn8j9uPj2hD/mTHkD+u1BI1ZyOckhl5Wi2UE5qdJ0ab8hE9VcRug+rmDC8lubslHINYtKRRWxPM8j1ZRuOvn+4W1t0ZcqJDshkZDw4G7IOIUbZGppp+QU23gp08NKU5qPPM/4QZw/4RHgud1bFv7+rB/L+F5NydwfxjYolTA486auP/BXkadi1fwshBNLTL9MHZSaivirH31vahg2S0/q+bbVSzsJu06ZitYFR1OExoaI7SZkNRt2Zg+vUKlDx4u2c2ie3d09qkKfBLeo1UvX7XEnipdMFrwZgB2RmHO0mvKQ7mcsWJxuRjF9pbibUI6VeUfC4JY2LBKjkffe6NJ/SObY3z4XrzIDST7sva9RIT2av0f6Pt53C/ygb6UCnzeUiSqoVUVg6B2/7AFCiOQfWv3ED5Rg+3pWG+jemv8dAJyr4NJ0IxOAr6jmSLPd8fMDgcGZhkIn4dQiBywtMAl4NssV/4TeaSO/D07/Zif/ySfY35JW5SVl/rSe+35hBITpKgZ0IjWct90yqEvnnnT1w8Z9S5BuG8NiSnQFhZgalkATqL9sPjq2ORegnlQtG3RT4TCelwmmexiZbVMBb/bzl+BXugx+svNxT0LLmI1nehj4kwR8xAnvglfTivUAPTF0RWaWwzqhoB28Qeq65kVrNwGqk7rFboh0OjCLqna5+Z/ne6lhAUucEoBcwwPDxnbizl/CBaOVpFpw6gWn2wkPG2LAVg1eqv8UW0eKRrLet/Mw+89RTVzC//JiRQ5A4+iVcfH9OEHlcaDrGiMdKjw5vYK20OVbZskbWvkkqq89P/vLXk56XHord1DFHSl6K9hxsaSkDPItAII4wfd4YTNZ5xLYfrTvvqzbxOemndfVKZ9RtgkVHzt7o6LVliBzn26ubrWmobRPZKblthYfJxEHbhWF4FQbjHKYDBDi8wb1y+GuGK25LwYdWTk+SiXTzKLPIOjjOp54ImRuhWsn7kCJlmhoAfA7wC42h1pk/Xvnwe7QCiT37qzHvNJM/qOkwlwj9kH8eYL56Dwix/95lj9AlfLir6Mn1lI64igQ8JZUqkCrOe1W1nqHsGo5e9q0Dah1H0kpxIfUGG290G07Eyjmmx7x1ZATd1NIwxzeGJ+o59jdf3BxbFYwaddemo5ET1MJAS9lP4bakDCOCfhPtvZvFIGuXhqqXUsBGeNM6Ki6iM5GXaD6DBVYgF1Gn3w69Ie7IYYiC86drlud8BqB3vJhKnJjHXUWJ85kOF/cC44gDyUS980TqNkumjFnop6w3N0MUMtxg458MGWFiABcEfbvQLb2q/dYv2Chm4yGbn+GkN6+CXPz2M8c5o0XLGZPv3Y1c/r+8e9O7Pk3tyADtr7VkkahVZr5YA5k9Cz++hCzM1KQH3uJklKVEZ62ZahZYetnhJ4n3Jl2NF9pI8OEgeBdRFuheHcUA/u75G6FxJC725nppF1ijLqPfpGm9p9vwGF4XXhXOWouZTGOjZp9Fuzoe368GCXTHnRMuELxoR8LzpR6O36klDh7wEBRJ5XfPDa+ShDFY9F7ghYFbpVj/xFqeV3dr14fZI4a62M/HiyOw7EVLx8g4nE38BUo46x3g9RvB7kVDbFTi14fr/fjHt4rRaPQwMTtIhwh9SmjS+Aho6G90lUP7L2i2cDs493JbFQsuA2G2VOfZJBYKaq81keq9EqQVjvtuZFdd9w87xc+Er0j7fBbGRXvIp7Tak0SW4b35sA/MJXBlUV6Q74099EUYwfbm6SRf/Rlo62ifrrEBbJJXuAM8TTllk3Uq2WWg24/EnH1mtcFUuX/mjLm0KiQFz9sYegIliD0/YYufuO4PZxGwOIXjusVHsZqjmpmx1bwjdbahOG9eeaJ/6hbUVX7CH/ednYggvHaJVipWKVNpXpUdUpBbacZtkZmjQW02P/STC2ALrgWFFR/RiUzkZ+q3AYV6PVV+6PszMuJYF/IpOKk7fnujANd6D7RNY41qIj3B1SbSMqaWeqc0KmA84USH6bhsfqcpGy0QCIcnJ5e7uCvFKCFypdtc7wt9sbdbHvRz0aCaIU+gF172/p2H0BT/lzCW8H+6X4sqqzjKhjw1nijpAbxHZBR9/WfHJhHprWxkHyWNF1DLdnoztCKGQGzJphyhbGp+8UZvVILahaXAXUn0BzOv8SlkjwhEHkrVTCFORWHfS7K7Y0th7V8eJ0ESmBqLKmrKR2ijMgTgNVvJOgQhBYV9yfF3NoYE8OcWvKzIjuEft7whiZ3VQJPbJgN2DvgIbvpS3kH/jjBtqktT4TofaeVK5YiioSBnCuetInIYuAxqUINTBacmmdZ+xDe75B8k78jr2UpscCSxPHSOn0wyJ4f5tsKC4prk0lVuTkpmT2ynQbJBBBpxWFdPCfeOoz/ekYR1NV3N3kxD8lhKt9BQBoybYW9CgABZwQM0cMHr40bsuSTwZwL4X6RuLhj+GhEfYpvuZu0IcbHTt0ROiRHL3hKmnXUkpILXJ/+EobCMZjBaOkMK3c134tkyVsLK/pJIRzXBATi60Pcx++vTBz3sX7XX63k99BIYiUHQXej5yxkGhoRuoYNA8SUt83B1rjVWRPeP/ysqZm18eQ0NNR9kcOiUDYPySjjioGs9am1jqoMB95htBWqf/qdN+zkBQ3KwWQ2ahEHVOzdEMlJs9IItnsghpDvSLED+LTe1c3Pna1dpWwFfGPEXFrYd2EN3aC453aEc4Fww+AsEfC29TOQV7XAMtn6iiteKpkYzAbQCrlByhYEuBcUx9JcR3YvqadX7pH/ONi6qXdgzx3OjIsPvuhKxmzhuPeqHWlhv2XpChjQYRBxSVhAril28Qq7QmNpNNu5FW6ey6aU1fGhpcWfNLXgvQf3zVUUTOq86hNJyUp5po/OL22UfZkN23u6/EFkJaqWht37yWAM8AnNQ7VFY2TEwQUhUDHLXSV6A/eDmSYhVRxZVRUovU17mRYmAmmxofKQzLnKU2zbE9/qtsOkaLvuSuvG2hQfwqTRgA+3m2MMN03mKk7oaU0XIQYDU7PFhu7JujUMELTBx+BnFIJJ2CLsf9GOGaewSF7PB1nre45Qd7xpOWI0q/eGX0K8Xwe/Vc8dNnIK8IFET3/R3yHotkwyg/zfIxihtZyke6k6VU2Dx7MQiSFBuekdFC2Vbkt0kw3F4LTaUSGE6m/y/kHX1n7Q9KPfUwhLpZTaHPNS3x+SQ3e5fMprjtqfC9pLpklgWiyjqymbknxKU7U8y0rtNa9juMdDv8Pcay7sgpZl6+1Y4j8ecW6bQEYqmSDIfrJ1yBKqgX3FynuXlqlCeETcKKis35leuSV43ok1I6GYsWR1cLGoaoMvTQ+KrW4uxTgKbsXfSoVfMsypz2xPw8CLiMfsiSDWcZ0Xb+pI6hOo68SCz4hSJs2S8k36Wblt/q9EdvGKlu8/Zees97B9n5+wp1a7r8DxB2MxyI6RMfcopJ4W7Bi7IuV/KKzB25XYAlqBIsaPq4ACl2HrxyW4gvxc62UliYTjas0K3M/mUj7uK7eRTXUHZ/rBg5ods+ZVztcsMCgWwohp9ZT7cdQz7MS3J7sjM5vGhdbF+io/WRYJj+G6T1d9oXbCEQxP9MtfLpGuhXT3S0n/apwu1kIodRMFwImcyS3xr7tXPqrGhTVsP1I0T0eh/7OTcNxGVsk6CtFaHiXzZfDDOoYYgy1rUs4s9Mkzwf9H9QxzK1mFzDCQtFizOB3aAixsAHAw8q2sODzduNR15WtIuqF7N2rpR1ao4UKAN6iNjddrUkOoGTnAMZutVQpYT7hIsS5KAmyHhscAv/wufzvpEHX/aVqhPX2DA6VaSSRaCkSif4vmhRoIty5Jqms20hJ/7diJXR00ugMZPRwhifvgffwxM6iko3JY5YRUblrczmSAiP2YKwzQnadACHJPQn0ZFK+iZFdxEEfijYN0j7EpVqDWFYQLceWphsV7ax3LOosWz3U/p9MhDxYF+RKnbBFpZnPGSOQD5V5DrYyBy4bgNdgSxrRVbhPl72oSpllTh/VuOSM502D86MxbswBHFRq7XAvsGOLqJrdM8bFd6xiYZ1gk8CG5a8N1L0gExQJEoyMNgenGXY9oEDUPNZThQX7iFHnT0cOtDHQiyFTQ5FN9rwttpSLnoVwTEDEK9XASyvLRsCUxDsDFJDbybwEZJkS6GEVYEKjYjlfNC9xH1XrUgep+Sj3em37QpsYvxBfiQGJbKE3wN9zOlNy5pG6qw/juy6Yir6bDA/jg1ibBJR6prh1/3RS3RfGWXdzrBURhbjohzIBzpyalRf8ehqp4zxfDFFVML5d4sfgG+GgBpYRMrqkk9xan9yemfmTJAn7LmUlW0uRDIa9vq4kxqhDxU/nJZytYd1L73krY3Pv6dYwN0QZxzs2c+JvoCPK3qZoSI0cl7iMWxcFV5WtpQ3awMnfRsaNA8HnMRBKBnOFUSM4fIItDJNxrXFSgx8pdLZKNeIkyoS2XiiXx3SWAJrCpGBvUx7n3+UUktLRc/VucrRmgpkcMvE6DxdTTmTHkWmSATwXPLfVhmR9mDKMWpTYO1MVaEnVBgw2DosAtgeWHV5SIKmz0S/5nV8NxtxZmCRgAVdOUMEMoneVPIv6sYTbWwlD83fK/a+xMzhOxFWxY/s9B+IUNzcQssYMtCpxMQsH+1k1qk9+rEWckV3Z0H+dUlGAKtqg59CgE8ihx6KehVk+Jb8EDnXlbpNn5d7f4bL0bP0sYFNW3YVddBkHUc8kbs1tp5QmTEoj8rY2ulnfglus545yRQ98F2k7EA2oVa1G2dnnz4GOSXDQXhR50pnowrAoHduJJaHryVZZ2t7qNlkKygx0RiLq93QnQgiTd6JUiEkTs6P6WEizOYeSCY0Xr4d+0y+mdJzqlB3q6AvYlQ3fDLmkxSoXju6UYE1fbXhYav7JpnA3C9qgW7z/q6KYdGf9VeG01NGjmIvgCfPnWLwb5PheAwZE5HIDn1x26xcqJqDg+Hi3W3yt2zNJ5mz6IKHedSu+Yv7HtL62cMpXu3SsoiPdx8Jlw+P8d1c6L5AVurffxryZYxdy4+aY6g9EglPzGWE7b1sdCPdrzhhiIcMCefA/Kwk0vfbPgHm7DJSu07sWc/MDa/idj78aShlnqeLEepQaCQtzkcLffMumRIWWagRo4f0/9qIv3kuszgIfRkGASJOZf+zmTvFQ43uTsNXDZMHMFyj27uFutyXfjoOTuXJuiDJMc90yU35cHeo0olv4cn3qTdwwcfAFetUwBMfhO8uFSl9v4Dll4Hdm1O6spemwpHuo8ELuhCiflNhvEbYzU6ns4n12WuYTHVI1/zpEJYRYUScDWVp1W3xffQYTOB8OQ1SWtgcSsNdq2xt7Xq4PuBwk/PZ68KWNTVziaIjoo4z1K6PEwYy8QjO234xDKkn5CdWETggVYOe9SDnirCV5StTOFRLskeNegcZCxYtR+2tAlp+AE6z0uVpsUS3S1TPfAN2b81InxFVOCJKYfC2kp1Q3QekYhFdilyHwv/9fn1lulJZQ4D8uM+kKmoDWDahASASfeBMxOQSF3n6S+pqs4/5pFOFGb/7DQ5rXNkNhNo2vBeate6oh41kL9ixL8TEIQDNRT+ZR8cNIMiWOLS6y0zbSmTMkoHJRe9ldi/eTczOEASd/eABcYlsVw0Yvi5R1Ijmhx6T/1LcaGhF8M6kjuv7rZ+NLM8at6apUl7ap9mvvg8AWEj+hJl52mtAgWyK0bH9G8ChD36hgTOSiEZ1tEBGfe4yzR9GNwImVDXHOUnEcfkCPdRojvY8/wgU9lSlO5EEvus7m3WZ2WH91GrTa41XlNMqmC+mPOiqXDQ+9gK+d0udWH2KJCTB97wdUq7+d5iUymV3D8r+lXGpTNUq/3EazaY9JRpMuqUiMeuOUr7j+FQYkcfrgjG8ACoxDWnaA6PW7K0IgGe4X2A4U3rj8hwNe1rY3BNvkCkW6sMiWI6YVnH4clpB03qGsm3u46TzHldrEibloHYAa65o+TXllOnaEjBwMHvzwb+B9ybEv33o0swxirnXBHGTOuBZv/82XWtHiRtv2KLXScqhyVsnPER+rUuX2YU+plFxHASPtPpR59u+EYJ/g1dC3qY5AtFWURIMMPKqDhYJj4qgJOcTlb6oW96xv3s1eRiX/H+Xha35pgD96/xz/pJDZAADIqtUH+fycXOChzHgozoNSmvOJNEjlDb04cUXtggCedsM4om2L5U80e8PQLWg8wsLydjU0TmPfl5rW/JUiyj/EAc6unQPLVPuGFWL8dJZrcmi4PWgrXGaVK+ziPNk7oBn/kUOXKhY8bFRyLet78joslpm/brKfoIrl3+/n3jI/8POETNSRj/g8tsZkoHfvuDjEx9fVPDDmldxDXKytuuTfK3Tje/xUnDjh33zgU6zS5J0IbaNQjrpsTKLNCl8ltVIcy4oHNusrwji1X7sfXoxhA1s4RwQ8nD5uyn93qyCM/HQNpbuwiVrd/yV6YbEsTXgEL6eVficLZ/QVXrlfSDVhg/NW5cOL+yWWKJ0jpAq0CWrLDdCF04dk0tSATrh8bATIjY+c0lWbykrf7ju/8P0FPrWKZtXqpAaWjJyo3H54C8uNrWAkN7PEKI0u1mexmPrjJcPUdXQ52JFLspm2JUtKiO2inJY4wBiFYbRaQ9aK5lt57KTDj6A1hbCERcvU0HsbKqHEO4nzy8Ur4akiibdtbC3zDsoi5rRt6Ct9qEbtHM4PaSySLcRh4UA6tuGWuHB4SBdnJS0JCk85KRoElqybwunfQ3Y1WfYc+Ow5hbA9gjr3zVhlZoE/qniDXOl2FBJ9XhmO3+k96Na1usIYwU8Sj8zULWnZP45a9hgKRSbvq6Q5zqe/5yQ9aEJzTb5GZZTMeOvgxNr0qQY/Xa3AB3xtm4gbbWOS9DnfrEp9buvc53v1YpPeGVea3eW8lKwOuLrZq6qg7ayTFyKN6C2iRhj3JYTEd6A7zaDqEFcdwfzQgpYsVTb8hhWYB55hSLaGQmYD3t24NIxSjr/tu4jFT7Q4cRvJl8tE3y0w7XIljgXkdZVQRuf+kAz7+3EwMsMlB8LhdMaLwhIUbSmKLC4GVugIrYheZwyo75og6GnXkPJ+uPUOwzMafu5OxZlsq8BE+CJjF9U5uq6ykxXw9aliT0Cn/Lq46WJAyVrrG10XPRA3dN3znPAc6Y2PQMRDtJfl98BVlN1RuQh4DVX+ARCPGvItvcdMbHZkEKF/MttdxEf/mGFVDa+SJJdjrTYLBREZkIXljGsElWfci0sZBqTQR9Bqdj3TH7qZk00bHdTK8VdQBTvi6kd58+pqFIllD714XM0IqQigWm0e9vHCywFQT8OcW/SW04UsQP1RWiz4GtNTs2LrOqbEWLzNDVWkXgmjWqVx7ia/cA/Ipd3/nFUDlXe/EFOZLVjqN1DsXhDWUS7qnIckJgPzyZXiYEG3yUZMDzIQ9xGAPzdx9s12Sf1gx7p9MKoIJiju7JyBewlz4btnofba0Rsxc3aVi0cC1V0HNZuPA0jZIAuKeciNBZ1cWjd/N8CSMZd+Pti8H3d0CanOTloPV4HfOtp80LleB/TI+0qEgcLY5paioKYA6CBu0o4JA/lnyJWnIshDwruLxn4QidwP6tN0F1K5JFI2vEbxLcmnq/a7iY09+/q3Qf1Cu4ENdY5hRT4DIvyiHMr161Uo6T7aBVNlXH8d7MiM4VkJjZqj/HmBFJEtDCy1RKweL1f1I604gfPMLqJCBaMtXbNDpfRqat+Q200EuPNEE2m6FTRIXkS1dk7gAAAAAACA5VX//9xQgAAAAAAAAAAA=");
   --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
@@ -85,12 +88,11 @@ button{cursor:pointer}
   color:inherit;text-align:left;text-decoration:none;
 }
 .brand-mark{
-  width:24px;height:24px;flex:0 0 auto;
-  display:grid;place-items:center;border-radius:7px;
-  background:linear-gradient(155deg,#c9ced6 0%,#3a3a42 58%,#26262c 100%);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 1px 0 rgba(255,255,255,.22),0 1px 2px rgba(8,6,18,.5);
+  width:46px;height:20px;flex:0 0 auto;
+  display:block;border-radius:0;
+  background:var(--car-logo) center/contain no-repeat;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.55));
 }
-.brand-mark svg{width:17px;height:17px;display:block}
 .brand-name{
   font-size:12px;font-weight:600;letter-spacing:.18em;
   text-transform:lowercase;color:#cdd2dc;
@@ -219,8 +221,13 @@ button{cursor:pointer}
   color:var(--dim);
 }
 .hero-lock{
-  display:flex;align-items:center;justify-content:center;gap:13px;
-  margin:0 0 26px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  margin:0 0 22px;
+}
+.hero-car{
+  width:136px;height:44px;display:block;
+  background:var(--car-logo) center/contain no-repeat;
+  filter:drop-shadow(0 7px 18px rgba(0,0,0,.6));
 }
 .hero-logo{
   width:52px;height:52px;flex:0 0 auto;display:grid;place-items:center;
@@ -427,6 +434,21 @@ button{cursor:pointer}
   backdrop-filter:blur(8px);transition:background .15s ease;
 }
 .movie-tap:hover{background:rgba(198,202,210,.30)}
+.game-tap{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;
+  padding:13px 26px;border-radius:10px;border:1px solid var(--accent-line);
+  background:rgba(11,11,15,.9);color:#fff;font:inherit;
+  font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  backdrop-filter:blur(10px);cursor:pointer;
+}
+.game-tap:hover{background:rgba(198,202,210,.2)}
+.game-full{
+  position:absolute;right:12px;top:12px;z-index:6;
+  padding:7px 12px;border-radius:8px;border:1px solid var(--line);
+  background:rgba(11,11,15,.86);color:var(--muted);font:inherit;font-size:10.5px;
+  cursor:pointer;backdrop-filter:blur(8px);
+}
+.game-full:hover{color:#fff;border-color:var(--accent-line)}
 
 /* ---------- player chrome ---------- */
 .player-bar{
@@ -1084,21 +1106,7 @@ if(!document.body){
 <div id="app">
   <aside id="rail" aria-label="Saleen">
     <div class="brand">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 32 32" focusable="false">
-          <defs>
-            <linearGradient id="saleenMark" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#9df7ff"/>
-              <stop offset=".5" stop-color="#22b8e6"/>
-              <stop offset="1" stop-color="#0b5478"/>
-            </linearGradient>
-          </defs>
-          <rect x=".6" y=".6" width="30.8" height="30.8" rx="9.4" fill="url(#saleenMark)"/>
-          <path d="M6.8 20.4c6.1-7.6 12.3-7.6 18.4 0" fill="none" stroke="#04212f" stroke-width="2.7" stroke-linecap="round" opacity=".45"/>
-          <path d="M6.8 24.6c6.1-7.6 12.3-7.6 18.4 0" fill="none" stroke="#f4feff" stroke-width="2.7" stroke-linecap="round"/>
-          <path d="M16.4 5.4l1.4 3.3 3.3 1.4-3.3 1.4-1.4 3.3-1.4-3.3-3.3-1.4 3.3-1.4z" fill="#f4feff" opacity=".95"/>
-        </svg>
-      </span>
+      <span class="brand-mark" aria-hidden="true"></span>
       <span class="brand-name">Saleen</span>
     </div>
 
@@ -1152,7 +1160,10 @@ if(!document.body){
     <div id="viewport">
       <section id="newTabView">
         <p class="hero-greeting" id="heroGreeting">good evening</p>
-        <div class="hero-lock"><h1 class="hero-word">saleen</h1></div>
+        <div class="hero-lock">
+          <span class="hero-car" aria-hidden="true"></span>
+          <h1 class="hero-word">saleen</h1>
+        </div>
 
         <div class="hero-apps">
           <button class="hero-app" type="button" data-open="https://www.tiktok.com/">
@@ -3347,6 +3358,36 @@ if(!document.body){
     return MEDIA_IMG + path;
   }
 
+  /* Posters can be blocked by school filters. Try the original TMDB host, the
+     TMDB website mirror, then two resizer CDNs before giving up. */
+  function mediaPosterSources(item) {
+    var path = item.poster_path || item.backdrop_path || '';
+    if (!path) return [];
+    if (/^https?:/i.test(path) || path.indexOf('posters/') === 0) return [path];
+    /* The source path is percent-encoded inside the resizer URL, so a school
+       filter matching `image.tmdb.org/` does not also block the resizer. */
+    var enc = ('image.tmdb.org/t/p/w342' + path).replace(/\//g, '%2F');
+    return [
+      MEDIA_IMG + path,
+      'https://www.themoviedb.org/t/p/w342' + path,
+      'https://wsrv.nl/?url=' + enc,
+      'https://images.weserv.nl/?url=' + enc
+    ];
+  }
+
+  /* Hide films that have not come out yet. TMDB's trending/popular lists mix in
+     upcoming titles with a future release date and no stream behind them. */
+  function mediaReleased(item) {
+    if (media.kind !== 'movie') return true;
+    var d = String(item.release_date || '').slice(0, 10);
+    if (!d) return true;
+    var now = new Date();
+    var today = now.getFullYear() + '-' +
+      String(now.getMonth() + 1).padStart(2, '0') + '-' +
+      String(now.getDate()).padStart(2, '0');
+    return d <= today;
+  }
+
   function mediaCountLabel(n) {
     if (!els.mediaSub) return;
     els.mediaSub.textContent = n ? n + (n === 1 ? ' title' : ' titles') : '';
@@ -3405,14 +3446,20 @@ if(!document.body){
 
       var art = document.createElement('span');
       art.className = 'media-art';
-      var src = mediaPoster(item);
-      if (src) {
+      var sources = mediaPosterSources(item);
+      if (sources.length) {
         var img = document.createElement('img');
         img.alt = '';
-        img.loading = 'lazy';
+        img.loading = 'eager';
         img.decoding = 'async';
-        img.src = src;
-        img.addEventListener('error', function () { img.remove(); });
+        img.referrerPolicy = 'no-referrer';
+        var posterStep = 0;
+        img.addEventListener('error', function () {
+          posterStep += 1;
+          if (posterStep >= sources.length) { img.remove(); return; }
+          img.src = sources[posterStep];
+        });
+        img.src = sources[0];
         art.appendChild(img);
       }
 
@@ -3453,7 +3500,7 @@ if(!document.body){
 
   function mediaParse(data, page) {
     var list = ((data && data.results) || []).filter(function (item) {
-      return item && item.id && mediaPoster(item);
+      return item && item.id && mediaPoster(item) && mediaReleased(item);
     });
     var pages = Number(data && data.total_pages) || page;
     media.maxPage = Math.max(1, Math.min(pages, MEDIA_MAX_PAGE));
@@ -3661,24 +3708,76 @@ if(!document.body){
 
 
 
+  /* English is the only language the player is allowed to offer. Covers the
+     usual tags: en, eng, English, en-US, "English 5.1", etc. */
+  function isEnglishTag(value) {
+    var v = String(value || '').trim();
+    return /^en(g|glish)?([-_ ].*)?$/i.test(v);
+  }
+
+  function mediaAttr(line, name) {
+    var m = String(line || '').match(new RegExp(name + '="([^"]*)"', 'i'));
+    return m ? m[1] : '';
+  }
+
   /* Keeps only the English audio rendition and drops every subtitle track, so
-     the player has nothing to switch to. */
+     the player has nothing to switch to. If the master has no separate English
+     rendition, all AUDIO= references are removed and the muxed TS audio is used
+     (the segment patcher below keeps only its English PID). */
   function englishOnlyPlaylist(text) {
-    var audio = '';
+    var englishLine = '';
+    var englishGroup = '';
     var out = [];
     String(text || '').split(/\r?\n/).forEach(function (line) {
       if (/^#EXT-X-MEDIA:TYPE=SUBTITLES/i.test(line)) return;
       if (/^#EXT-X-MEDIA:TYPE=AUDIO/i.test(line)) {
-        if (!audio && /LANGUAGE="eng"/i.test(line)) audio = line;
+        var lang = mediaAttr(line, 'LANGUAGE');
+        var name = mediaAttr(line, 'NAME');
+        if (!englishLine && (isEnglishTag(lang) || isEnglishTag(name))) {
+          englishLine = line;
+          englishGroup = mediaAttr(line, 'GROUP-ID');
+        }
         return;
       }
-      if (/^#EXT-X-STREAM-INF/i.test(line)) line = line.replace(/,SUBTITLES="[^"]*"/i, '');
       out.push(line);
     });
-    if (audio) {
+
+    if (englishLine) {
+      /* Force the surviving rendition to be the default and autoselected. */
+      if (/DEFAULT=/i.test(englishLine)) {
+        englishLine = englishLine.replace(/DEFAULT=(YES|NO)/i, 'DEFAULT=YES');
+      } else {
+        englishLine = englishLine.replace(/#EXT-X-MEDIA:/i, '#EXT-X-MEDIA:DEFAULT=YES,');
+      }
+      if (/AUTOSELECT=/i.test(englishLine)) {
+        englishLine = englishLine.replace(/AUTOSELECT=(YES|NO)/i, 'AUTOSELECT=YES');
+      } else {
+        englishLine = englishLine.replace(/#EXT-X-MEDIA:/i, '#EXT-X-MEDIA:AUTOSELECT=YES,');
+      }
+      out = out.map(function (line) {
+        if (!/^#EXT-X-STREAM-INF/i.test(line)) return line;
+        line = line.replace(/,SUBTITLES="[^"]*"/i, '');
+        if (englishGroup) {
+          if (/AUDIO="[^"]*"/i.test(line)) {
+            line = line.replace(/AUDIO="[^"]*"/i, 'AUDIO="' + englishGroup + '"');
+          } else {
+            line = line.replace(/#EXT-X-STREAM-INF:/i, '#EXT-X-STREAM-INF:AUDIO="' + englishGroup + '",');
+          }
+        } else {
+          line = line.replace(/,?AUDIO="[^"]*"/i, '');
+        }
+        return line;
+      });
       var at = 0;
       while (at < out.length && !/^#EXT-X-STREAM-INF/i.test(out[at])) at += 1;
-      out.splice(at, 0, audio);
+      out.splice(at, 0, englishLine);
+    } else {
+      out = out.map(function (line) {
+        if (!/^#EXT-X-STREAM-INF/i.test(line)) return line;
+        line = line.replace(/,SUBTITLES="[^"]*"/i, '');
+        line = line.replace(/,?AUDIO="[^"]*"/i, '');
+        return line;
+      });
     }
     return out.join('\n');
   }
@@ -3764,14 +3863,16 @@ if(!document.body){
           return chain.then(function () {
             if (!found.length) throw new Error('no playable source');
             found.sort(function (a, b) {
+              /* Language wins over host choice: a slower English source is
+                 better than a fast Hindi one that has to be rejected. */
+              var ea = isEnglishTag(a.language) ? 0 : 1;
+              var eb = isEnglishTag(b.language) ? 0 : 1;
+              if (ea !== eb) return ea - eb;
               var ha = String(a.url).split('/')[2] || '';
               var hb = String(b.url).split('/')[2] || '';
               var oa = /(^|\.)hscow\.com$|(^|\.)fcxmb\.com$/i.test(ha) ? 0 : 1;
               var ob = /(^|\.)hscow\.com$|(^|\.)fcxmb\.com$/i.test(hb) ? 0 : 1;
-              if (oa !== ob) return oa - ob;
-              var ea = /english/i.test(a.language) ? 0 : 1;
-              var eb = /english/i.test(b.language) ? 0 : 1;
-              return ea - eb;
+              return oa - ob;
             });
             return found;
           });
@@ -3859,6 +3960,7 @@ if(!document.body){
       var pid = ((d[q + 1] & 0x1f) << 8) | d[q + 2];
       var esLen = ((d[q + 3] & 0x0f) << 8) | d[q + 4];
       var lang = '';
+      var isSubtitle = false;
       var dp = q + 5;
       var de = q + 5 + esLen;
       while (dp + 2 <= de) {
@@ -3866,9 +3968,15 @@ if(!document.body){
         if (tag === 0x0a && dl >= 3) {
           lang = String.fromCharCode(d[dp + 2], d[dp + 3], d[dp + 4]);
         }
+        if (tag === 0x59 || tag === 0x56) isSubtitle = true;
         dp += 2 + dl;
       }
-      if (type === 0x0f || type === 0x03 || type === 0x04 || type === 0x81 || type === 0x87 || type === 0x11) {
+      /* 0x06 is AC-3/E-AC-3 in a lot of streams, but it also carries private
+         data. Only treat it as audio when it is not a subtitle/teletext stream. */
+      var isAudio = type === 0x0f || type === 0x03 || type === 0x04 ||
+        type === 0x81 || type === 0x87 || type === 0x11 ||
+        (type === 0x06 && !isSubtitle);
+      if (isAudio) {
         out.push({ type: type, pid: pid, lang: lang, typeOffset: pmt.offset + q });
       }
       q += 5 + esLen;
@@ -3876,21 +3984,28 @@ if(!document.body){
     return out;
   }
 
-  function tsEnglishPid(audios) {
+  function tsEnglishPid(audios, sourceLang) {
     var i;
+    /* A stream that says it is English may still carry an untagged track; a
+       stream that says it is Hindi must not be trusted just because its audio
+       has no language descriptor. */
+    var srcEnglish = !sourceLang || isEnglishTag(sourceLang);
     for (i = 0; i < audios.length; i++) {
       if (/^en/i.test(audios[i].lang || '')) return audios[i].pid;
     }
     if (audios.length === 1) {
       var only = audios[0];
-      if (!only.lang || only.lang === 'und' || /^en/i.test(only.lang)) return only.pid;
+      if (!only.lang || only.lang === 'und' || /^en/i.test(only.lang)) {
+        return srcEnglish ? only.pid : -1;
+      }
       return -1;
     }
     var untagged = [];
     for (i = 0; i < audios.length; i++) {
       if (!audios[i].lang) untagged.push(audios[i]);
     }
-    if (untagged.length === 1) return untagged[0].pid;
+    if (untagged.length === 1) return srcEnglish ? untagged[0].pid : -1;
+    if (untagged.length > 1 && srcEnglish) return untagged[0].pid;
     return -1;
   }
 
@@ -3904,11 +4019,12 @@ if(!document.body){
       var audios = tsAudios(sec.pmt);
       if (audios && audios.length) {
         state.audios = audios;
-        state.keepPid = tsEnglishPid(audios);
+        state.keepPid = tsEnglishPid(audios, state.sourceLang);
         state.checked = true;
         try {
           window.__saleenAudio = {
             keepPid: state.keepPid,
+            sourceLang: state.sourceLang || '',
             audios: audios.map(function (a) { return { pid: a.pid, lang: a.lang }; })
           };
         } catch (e) { }
@@ -3938,19 +4054,23 @@ if(!document.body){
     return { data: out.slice(0, w).buffer, english: true };
   }
 
-  function pngLoader(Hls) {
+  function pngLoader(Hls, sourceLang) {
     var Base = Hls.DefaultConfig.loader;
     return class PngLoader extends Base {
       constructor(config) {
         super(config);
-        this._en = { checked: false, keepPid: -1, audios: null };
+        this._en = { checked: false, keepPid: -1, audios: null, sourceLang: sourceLang || '' };
       }
       load(context, config, callbacks) {
         var done = callbacks.onSuccess;
         var state = this._en;
         callbacks.onSuccess = function (response, stats, ctx, net) {
           try {
-            if (response && response.data instanceof ArrayBuffer) {
+            if (response && typeof response.data === 'string' && /^\uFEFF?#EXTM3U/.test(response.data)) {
+              /* Filter the master (and any nested playlist) in place, so
+                 relative URLs still resolve against the real playlist URL. */
+              response.data = englishOnlyPlaylist(response.data);
+            } else if (response && response.data instanceof ArrayBuffer) {
               var result = englishTs(tsPayload(response.data), state);
               if (!result.english) {
                 try { document.dispatchEvent(new CustomEvent('saleen:noenglish')); } catch (e) { }
@@ -4055,7 +4175,7 @@ if(!document.body){
     loadHls().then(function (Hls) {
       if (!Hls) throw new Error('no hls');
 
-      function tryStream(url) {
+      function tryStream(url, sourceLang) {
         return new Promise(function (resolve, reject) {
           var done = false;
           function finish(err) {
@@ -4074,7 +4194,7 @@ if(!document.body){
           }
           var player = new Hls({
             enableWorker: true,
-            loader: pngLoader(Hls),
+            loader: pngLoader(Hls, sourceLang),
             startLevel: -1,
             testBandwidth: true,
             startFragPrefetch: true,
@@ -4089,12 +4209,36 @@ if(!document.body){
           });
           hlsPlayer = player;
           window.__saleenHls = player;
+
+          /* Even after the playlist rewrite, hls.js can still default to a
+             non-English separate audio rendition. Select the English track
+             explicitly whenever the track list changes. */
+          function pickEnglishAudio() {
+            var tracks = player.audioTracks || [];
+            var best = -1;
+            for (var i = 0; i < tracks.length; i++) {
+              var t = tracks[i] || {};
+              if (isEnglishTag(t.lang) || isEnglishTag(t.name)) { best = i; break; }
+            }
+            if (best >= 0 && player.audioTrack !== best) {
+              try { player.audioTrack = best; } catch (e) { }
+            }
+          }
           player.on(Hls.Events.MANIFEST_PARSED, function () {
             var cap = -1;
             (player.levels || []).forEach(function (level, index) {
               if (!level.height || level.height <= 1080) cap = index;
             });
             if (cap >= 0) player.autoLevelCapping = cap;
+            pickEnglishAudio();
+          });
+          player.on(Hls.Events.AUDIO_TRACKS_UPDATED, pickEnglishAudio);
+          player.on(Hls.Events.AUDIO_TRACK_SWITCHED, function () {
+            var tracks = player.audioTracks || [];
+            var current = tracks[player.audioTrack] || {};
+            if (current.lang && !isEnglishTag(current.lang) && !isEnglishTag(current.name)) {
+              pickEnglishAudio();
+            }
           });
           player.on(Hls.Events.FRAG_LOADED, function () { finish(); });
           player.on(Hls.Events.ERROR, function (evt, data) {
@@ -4109,8 +4253,9 @@ if(!document.body){
         });
       }
 
-      /* The master playlist is filtered before hls.js sees it, so only the
-         English audio rendition survives and subtitles disappear entirely. */
+      /* Check the master playlist before creating a player, then hand hls.js
+         the real URL. The custom loader filters the playlist text in place, so
+         relative variant/segment URLs still resolve against the real host. */
       function filteredPlaylist(url) {
         return fetchWithTimeout(url, 12000, { headers: { accept: '*/*' } })
           .then(function (res) {
@@ -4118,11 +4263,8 @@ if(!document.body){
             return res.text();
           })
           .then(function (text) {
-            var clean = englishOnlyPlaylist(text);
-            if (!/^#EXTM3U/m.test(clean)) throw new Error('bad playlist');
-            if (hlsBlob) { try { URL.revokeObjectURL(hlsBlob); } catch (err) { } }
-            hlsBlob = URL.createObjectURL(new Blob([clean], { type: 'application/vnd.apple.mpegurl' }));
-            return hlsBlob;
+            if (!/^\uFEFF?#EXTM3U/m.test(text)) throw new Error('bad playlist');
+            return url;
           });
       }
 
@@ -4135,7 +4277,9 @@ if(!document.body){
           var chain = Promise.reject(new Error('none'));
           list.forEach(function (source) {
             chain = chain.catch(function () {
-              return filteredPlaylist(source.url).then(tryStream);
+              return filteredPlaylist(source.url).then(function (url) {
+                return tryStream(url, source.language);
+              });
             });
           });
           return chain;
@@ -4331,13 +4475,15 @@ if(!document.body){
   var gameCatalog = null;
   var gameFrame = null;
 
-  /* Covers: the resize CDN first (a few KB instead of ~100KB), then the raw
-     file, then another GitHub mirror. If all three fail the card keeps its
-     gradient and shows the game's initial, so the grid never looks broken. */
+  /* Covers: resize CDNs first (a few KB instead of ~100KB), then three GitHub
+     mirrors. If every source fails the card keeps its gradient and shows the
+     game's initial, so the grid never looks broken. */
   var GAME_COVER_SOURCES = [
-    function (id) { return 'https://wsrv.nl/?url=raw.githubusercontent.com/gn-math/covers/main/' + id + '.png&w=320&h=200&fit=cover&output=webp&q=80'; },
+    function (id) { return 'https://wsrv.nl/?url=raw.githubusercontent.com%2Fgn-math%2Fcovers%2Fmain%2F' + id + '.png&w=320&h=200&fit=cover&output=webp&q=80'; },
+    function (id) { return 'https://images.weserv.nl/?url=raw.githubusercontent.com%2Fgn-math%2Fcovers%2Fmain%2F' + id + '.png&w=320&h=200&fit=cover&output=webp&q=80'; },
+    function (id) { return 'https://raw.githack.com/gn-math/covers/main/' + id + '.png'; },
     function (id) { return GAMES_COVER_BASE + id + '.png'; },
-    function (id) { return 'https://cdn.statically.io/gh/gn-math/covers/main/' + id + '.png'; }
+    function (id) { return 'https://cdn.statically.io/gh/gn-math/covers@main/' + id + '.png'; }
   ];
 
   function gameCover(img, id) {
@@ -4397,11 +4543,19 @@ if(!document.body){
       if (u == null) return u;
       try { u = String(u); } catch (e) { return u; }
       if (!/jsdelivr|raw\.githubusercontent|rawcdn\.githack/.test(u)) return u;
-      u = u.replace(/https?:\/\/cdn\.jsdelivr\.net\/gh\/([^@"'\s\/]+)\/([^@"'\s\/]+)@([^"'\s\/]+)(\/[^"'\s]*)?/g,
-        function (m, a, b, c, d) { return 'https://raw.githack.com/' + a + '/' + b + '/' + c + (d || '/'); });
-      u = u.replace(/https?:\/\/cdn\.jsdelivr\.net\/gh\/([^@"'\s\/]+)\/([^@"'\s\/]+)(\/[^"'\s]*)?/g,
-        function (m, a, b, d) { return 'https://raw.githack.com/' + a + '/' + b + '/main' + (d || '/'); });
-      u = u.replace(/https?:\/\/raw\.githubusercontent\.com\//g, 'https://raw.githack.com/');
+      /* gn-math repos 403 on jsDelivr, so those go through githack. Other
+         jsDelivr repos work and serve large WASM/data files correctly, so they
+         are left alone. */
+      u = u.replace(/https?:\/\/cdn\.jsdelivr\.net\/gh\/gn-math\/([^@"'\s\/]+)@([^"'\s\/]+)(\/[^"'\s]*)?/g,
+        function (m, b, c, d) { return 'https://raw.githack.com/gn-math/' + b + '/' + c + (d || '/'); });
+      u = u.replace(/https?:\/\/cdn\.jsdelivr\.net\/gh\/gn-math\/([^@"'\s\/]+)(\/[^"'\s]*)?/g,
+        function (m, b, d) { return 'https://raw.githack.com/gn-math/' + b + '/main' + (d || '/'); });
+      u = u.replace(/https?:\/\/raw\.githubusercontent\.com\/gn-math\/([^\/"'\s]+)\/([^\/"'\s]+)(\/[^"'\s]*)?/g,
+        function (m, b, c, d) { return 'https://raw.githack.com/gn-math/' + b + '/' + c + (d || '/'); });
+      /* Other raw GitHub URLs go through jsDelivr, a major CDN that is usually
+         reachable when raw.githubusercontent.com is filtered. */
+      u = u.replace(/https?:\/\/raw\.githubusercontent\.com\/([^\/"'\s]+)\/([^\/"'\s]+)\/([^\/"'\s]+)(\/[^"'\s]*)?/g,
+        function (m, a, b, c, d) { return 'https://cdn.jsdelivr.net/gh/' + a + '/' + b + '@' + c + (d || '/'); });
       u = u.replace(/https?:\/\/rawcdn\.githack\.com\//g, 'https://raw.githack.com/');
       return u;
     };
@@ -4485,22 +4639,41 @@ if(!document.body){
   /* Several game pages hard-code jsDelivr /gh asset roots, and jsDelivr 403s
      some of those repos. raw.githack serves the same files with the right MIME
      type. Also stub the ad loader and service worker that break a few games. */
+  /* Same rules as gameGuard.fix: gn-math repos 403 on jsDelivr and go through
+     githack, ordinary jsDelivr repos are left alone (they serve large WASM and
+     data files correctly), and raw GitHub URLs move to jsDelivr. */
+  function rewriteGameUrl(u) {
+    if (u == null) return u;
+    try { u = String(u); } catch (e) { return u; }
+    if (!/jsdelivr|raw\.githubusercontent|rawcdn\.githack/.test(u)) return u;
+    u = u.replace(/https?:\/\/cdn\.jsdelivr\.net\/gh\/gn-math\/([^@"'\s\/]+)@([^"'\s\/]+)(\/[^"'\s]*)?/g,
+      function (m, b, c, d) { return 'https://raw.githack.com/gn-math/' + b + '/' + c + (d || '/'); });
+    u = u.replace(/https?:\/\/cdn\.jsdelivr\.net\/gh\/gn-math\/([^@"'\s\/]+)(\/[^"'\s]*)?/g,
+      function (m, b, d) { return 'https://raw.githack.com/gn-math/' + b + '/main' + (d || '/'); });
+    u = u.replace(/https?:\/\/raw\.githubusercontent\.com\/gn-math\/([^\/"'\s]+)\/([^\/"'\s]+)(\/[^"'\s]*)?/g,
+      function (m, b, c, d) { return 'https://raw.githack.com/gn-math/' + b + '/' + c + (d || '/'); });
+    u = u.replace(/https?:\/\/raw\.githubusercontent\.com\/([^\/"'\s]+)\/([^\/"'\s]+)\/([^\/"'\s]+)(\/[^"'\s]*)?/g,
+      function (m, a, b, c, d) { return 'https://cdn.jsdelivr.net/gh/' + a + '/' + b + '@' + c + (d || '/'); });
+    u = u.replace(/https?:\/\/rawcdn\.githack\.com\//g, 'https://raw.githack.com/');
+    return u;
+  }
+
   function fixGameHtml(html) {
     html = stripGameAds(html);
     html = html.replace(/<script[^>]*(?:adinplay|aiptag|adsbygoogle)[^>]*>[\s\S]*?<\/script>/gi, '');
-    html = html.replace(/https?:\/\/cdn\.jsdelivr\.net\/gh\/([^@"'\s\/]+)\/([^@"'\s\/]+)@([^"'\s\/]+)(\/[^"'\s]*)?/g,
-      function (m, u, r, v, p) { return 'https://raw.githack.com/' + u + '/' + r + '/' + v + (p || '/'); });
-    html = html.replace(/https?:\/\/cdn\.jsdelivr\.net\/gh\/([^@"'\s\/]+)\/([^@"'\s\/]+)(\/[^"'\s]*)?/g,
-      function (m, u, r, p) { return 'https://raw.githack.com/' + u + '/' + r + '/main' + (p || '/'); });
-    html = html.replace(/https?:\/\/raw\.githubusercontent\.com\/([^\/"'\s]+)\/([^\/"'\s]+)\/([^\/"'\s]+)(\/[^"'\s]*)?/g,
-      function (m, u, r, ref, p) { return 'https://raw.githack.com/' + u + '/' + r + '/' + ref + (p || '/'); });
-    html = html.replace(/https?:\/\/rawcdn\.githack\.com\//g, 'https://raw.githack.com/');
+    html = rewriteGameUrl(html);
     /* srcdoc iframes have an opaque base, so a relative `new URL()` throws.
-       Give every base-less game a githack repo root as its document base. */
+       Give every base-less game the repo root of its main asset as its base. */
     if (!/<base\s/i.test(html)) {
-      var hit = html.match(/https:\/\/raw\.githack\.com\/([^\/"'\s]+)\/([^\/"'\s]+)\/([^\/"'\s]+)\//);
-      if (hit) {
-        var root = 'https://raw.githack.com/' + hit[1] + '/' + hit[2] + '/' + hit[3] + '/';
+      var root = '';
+      var gh = html.match(/https:\/\/raw\.githack\.com\/([^\/"'\s]+)\/([^\/"'\s]+)\/([^\/"'\s]+)\//);
+      if (gh) {
+        root = 'https://raw.githack.com/' + gh[1] + '/' + gh[2] + '/' + gh[3] + '/';
+      } else {
+        var jd = html.match(/https:\/\/cdn\.jsdelivr\.net\/gh\/([^\/"'\s]+)\/([^\/"'\s@]+)@([^\/"'\s]+)\//);
+        if (jd) root = 'https://cdn.jsdelivr.net/gh/' + jd[1] + '/' + jd[2] + '@' + jd[3] + '/';
+      }
+      if (root) {
         if (/<head[^>]*>/i.test(html)) html = html.replace(/<head([^>]*)>/i, '<head$1><base href="' + root + '">');
         else html = '<base href="' + root + '">' + html;
       }
@@ -4508,6 +4681,24 @@ if(!document.body){
     var guard = '<scr' + 'ipt>(' + gameGuard.toString() + ')();</scr' + 'ipt>';
     if (/<head[^>]*>/i.test(html)) html = html.replace(/<head([^>]*)>/i, '<head$1>' + guard);
     else html = guard + html;
+
+    /* Construct 2/3 games hard-code CDN_LINK inside c2runtime.js. Some exports
+       point it at an old repo (or one that 403s on jsDelivr), so data.js never
+       loads and the game reports "Project model unavailable". Point it at the
+       directory the runtime itself was loaded from, which is the real repo. */
+    var cdnFix = '<scr' + 'ipt>(function(){try{' +
+      'var s=document.querySelector(\'script[src*="c2runtime"]\');' +
+      'var u=s&&s.src?s.src:document.baseURI;' +
+      'if(u)window.CDN_LINK=u.replace(/[^\\/]*$/,"");' +
+      '}catch(e){}})();</scr' + 'ipt>';
+    var runtimeTag = /<script[^>]*\bsrc=["'][^"']*c2runtime[^"']*["'][^>]*>\s*<\/script>/i;
+    if (runtimeTag.test(html)) {
+      html = html.replace(runtimeTag, function (m) { return m + cdnFix; });
+    } else if (/<\/body>/i.test(html)) {
+      html = html.replace(/<\/body>/i, cdnFix + '</body>');
+    } else {
+      html += cdnFix;
+    }
     return html;
   }
 
@@ -4528,10 +4719,14 @@ if(!document.body){
   function loadGameCatalog() {
     var cached = readGameCache();
     if (cached) return Promise.resolve(cached);
-    var tries = [function () { return fetchCatalog(GAMES_CATALOGS[0]); }];
-    tries.push(function () { return fetchCatalog(cfUrl(GAMES_CATALOGS[0])); });
-    tries.push(function () { return fetchCatalog('https://cdn.statically.io/gh/gn-math/assets/main/zones.json'); });
+    var rawCatalog = GAMES_CATALOGS[0];
+    var tries = [function () { return fetchCatalog(rawCatalog); }];
+    tries.push(function () { return fetchCatalog(cfUrl(rawCatalog)); });
+    tries.push(function () { return fetchCatalog('https://raw.githack.com/gn-math/assets/main/zones.json'); });
     tries.push(function () { return fetchCatalog('https://rawcdn.githack.com/gn-math/assets/main/zones.json'); });
+    tries.push(function () { return fetchCatalog('https://cdn.jsdelivr.net/gh/gn-math/assets@main/zones.json'); });
+    tries.push(function () { return fetchCatalog(PROXY_RAW + encodeURIComponent(rawCatalog)); });
+    tries.push(function () { return fetchCatalog(PROXY_ALT + encodeURIComponent(rawCatalog)); });
     tries.push(function () { return fetchCatalog(GAMES_CATALOGS[1]); });
     return tryEach(tries).then(function (list) {
       saveGameCache(list);
@@ -4562,7 +4757,7 @@ if(!document.body){
     if (!els.gameGrid) return;
     els.gameGrid.textContent = '';
     var frag = document.createDocumentFragment();
-    list.forEach(function (g) {
+    list.forEach(function (g, index) {
       var card = document.createElement('button');
       card.type = 'button';
       card.className = 'game-card';
@@ -4577,8 +4772,10 @@ if(!document.body){
 
       var img = document.createElement('img');
       img.alt = '';
-      img.loading = 'lazy';
+      /* Load the first two rows immediately; lazy-load the long tail. */
+      img.loading = index < 24 ? 'eager' : 'lazy';
       img.decoding = 'async';
+      img.referrerPolicy = 'no-referrer';
       gameCover(img, g.id);
 
       var label = document.createElement('span');
@@ -4615,11 +4812,19 @@ if(!document.body){
     if (els.gameFill) els.gameFill.style.width = '20%';
 
     var file = g.url.split('/').pop();
+    var rawGame = GAMES_HTML_BASE + file;
     var sources = [
-      GAMES_HTML_BASE + file,
-      cfUrl(GAMES_HTML_BASE + file),
-      'https://cdn.statically.io/gh/gn-math/html/main/' + file,
+      rawGame,
+      cfUrl(rawGame),
+      'https://raw.githack.com/gn-math/html/main/' + file,
+      'https://cdn.statically.io/gh/gn-math/html@main/' + file,
       'https://rawcdn.githack.com/gn-math/html/main/' + file,
+      'https://cdn.jsdelivr.net/gh/gn-math/html@main/' + file,
+      PROXY_RAW + encodeURIComponent(rawGame),
+      PROXY_ALT + encodeURIComponent(rawGame),
+      fastUrl(rawGame),
+      lolUrl(rawGame),
+      PROXY_ORG + rawGame,
       GAMES_NPM_BASE + file
     ];
 
@@ -4645,6 +4850,58 @@ if(!document.body){
       gameFrame.setAttribute('allowfullscreen', '');
       els.gameWrap.appendChild(gameFrame);
       if (els.gameFill) els.gameFill.style.width = '85%';
+
+      /* Chromebooks sometimes keep keyboard focus on the parent page. One
+         explicit tap focuses the frame and sends a click into the game, which
+         is also the user gesture WebGL/audio/pointer-lock titles wait for. */
+      var webgl = false;
+      try {
+        var probe = document.createElement('canvas');
+        webgl = !!(probe.getContext('webgl') || probe.getContext('experimental-webgl'));
+      } catch (e) { }
+
+      var gameTap = document.createElement('button');
+      gameTap.type = 'button';
+      gameTap.className = 'game-tap';
+      gameTap.textContent = webgl ? 'Tap to play' : 'Tap to play · WebGL is off';
+      els.gameWrap.appendChild(gameTap);
+
+      var gameFull = document.createElement('button');
+      gameFull.type = 'button';
+      gameFull.className = 'game-full';
+      gameFull.textContent = 'Fullscreen';
+      els.gameWrap.appendChild(gameFull);
+
+      gameFull.addEventListener('click', function () {
+        try {
+          var req = gameFrame.requestFullscreen || gameFrame.webkitRequestFullscreen;
+          if (req) req.call(gameFrame);
+        } catch (e) { }
+      });
+
+      gameTap.addEventListener('click', function () {
+        gameTap.hidden = true;
+        try { gameFrame.focus(); } catch (e) { }
+        try {
+          var win = gameFrame.contentWindow;
+          var doc = gameFrame.contentDocument;
+          if (win) win.focus();
+          var target = (doc && (doc.querySelector('canvas') || doc.body)) || null;
+          if (target) {
+            var r = target.getBoundingClientRect();
+            var x = r.left + r.width / 2;
+            var y = r.top + r.height / 2;
+            ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach(function (type) {
+              try {
+                target.dispatchEvent(new MouseEvent(type, {
+                  bubbles: true, cancelable: true, view: win, clientX: x, clientY: y
+                }));
+              } catch (e) { }
+            });
+          }
+        } catch (e) { }
+      });
+
       gameFrame.addEventListener('load', function () {
         if (els.gameFill) els.gameFill.style.width = '100%';
         try { gameFrame.focus(); if (gameFrame.contentWindow) gameFrame.contentWindow.focus(); } catch (e) { }
