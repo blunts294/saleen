@@ -978,6 +978,12 @@ body[data-mode="ai"] #toast{bottom:86px}
 .sp-sub{margin-top:3px;font-size:11px;letter-spacing:.02em;color:rgba(255,255,255,.6)}
 .sp-tools{display:flex;align-items:center;gap:7px;flex:0 0 auto}
 .sp-top .sp-tools{position:absolute;left:50%;top:14px;transform:translateX(-50%)}
+.sp-ep{
+  max-width:240px;height:34px;padding:0 8px;border-radius:8px;
+  border:1px solid rgba(255,255,255,.14);background:rgba(12,12,14,.72);
+  color:#fff;font:inherit;font-size:11px;cursor:pointer;
+}
+.sp-ep option{background:#141418;color:#fff}
 .sp-btn{
   width:34px;height:34px;display:grid;place-items:center;
   border:1px solid rgba(255,255,255,.12);border-radius:8px;
@@ -2256,15 +2262,29 @@ if(!document.body){
 
   function bootWisp() {
     if (wispBoot) return wispBoot;
-    wispBoot = loadScriptOnce(LIBCURL_JS, 'libcurl').then(function () {
-      return libcurl.load_wasm(LIBCURL_WASM);
-    }).then(function () {
-      libcurl.set_websocket(WISP_WS);
-      return libcurl;
-    }).catch(function (err) {
-      wispBoot = null;
-      throw err;
-    });
+    /* libcurl.js declares `const libcurl` at the top level of a classic
+       script, so it never becomes a window property. Evaluating the source
+       ourselves hands back the API object, which is what lets Saleen send
+       the Origin header the video CDN insists on. */
+    wispBoot = fetch(LIBCURL_JS, { cache: 'force-cache' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('libcurl ' + res.status);
+        return res.text();
+      })
+      .then(function (src) {
+        if (!window.__saleenLibcurl) {
+          window.__saleenLibcurl = new Function(src + '\n;return libcurl;')();
+        }
+        return window.__saleenLibcurl.load_wasm(LIBCURL_WASM);
+      })
+      .then(function () {
+        window.__saleenLibcurl.set_websocket(WISP_WS);
+        return window.__saleenLibcurl;
+      })
+      .catch(function (err) {
+        wispBoot = null;
+        throw err;
+      });
     return wispBoot;
   }
 
@@ -3255,6 +3275,133 @@ if(!document.body){
       top: '/tv/top_rated'
     }
   };
+  /* Hand-picked catalogue: the site only shows these titles. */
+  var CURATED_MOVIES = [
+    { id: 72105, title: 'Ted', date: '2012', poster: '/1QVZXQQHCEIj8lyUhdBYd2qOYtq.jpg', rating: 6.5 },
+    { id: 214756, title: 'Ted 2', date: '2015', poster: '/38C91I7Xft0gyY7BITm8i4yvuRb.jpg', rating: 6.3 },
+    { id: 298618, title: 'The Flash', date: '2023', poster: '/rktDFPbfHfUbArZ6OOOKsXcv0Bm.jpg', rating: 6.6 },
+    { id: 64688, title: '21 Jump Street', date: '2012', poster: '/8v3Sqv9UcIUC4ebmpKWROqPBINZ.jpg', rating: 6.9 },
+    { id: 187017, title: '22 Jump Street', date: '2014', poster: '/850chzYHYbT3IISl6Q7dbBuFP2B.jpg', rating: 6.8 },
+    { id: 12153, title: 'White Chicks', date: '2004', poster: '/aHTUpo45qy9QYIOnVITGGqLoVcA.jpg', rating: 7.0 },
+    { id: 921655, title: 'Rescued by Ruby', date: '2022', poster: '/tPlJEodEn0SSV4avo8KSawtlTlN.jpg', rating: 7.5 },
+    { id: 969681, title: 'Spider-Man: Brand New Day', date: '2026', poster: '/bjiS5ipwxb9JFy3XRRN4OAilSeX.jpg', rating: 8.4 },
+    { id: 940721, title: 'Godzilla Minus One', date: '2023', poster: '/2E2WTX0TJEflAged6kzErwqX1kt.jpg', rating: 7.6 },
+    { id: 12, title: 'Finding Nemo', date: '2003', poster: '/eHuGQ10FUzK1mdOY69wF5pGgEf5.jpg', rating: 7.8 },
+    { id: 10588, title: 'The Cat in the Hat', date: '2003', poster: '/uYYLz67e5xEQMsY858VSSCDsLU6.jpg', rating: 5.4 },
+    { id: 277834, title: 'Moana', date: '2016', poster: '/m5MDZOIFEFlxGiLuAzWzFSsWcye.jpg', rating: 7.6 },
+    { id: 1061474, title: 'Superman', date: '2025', poster: '/ombsmhYUqR4qqOLOxAyr5V8hbyv.jpg', rating: 7.3 },
+    { id: 4247, title: 'Scary Movie', date: '2000', poster: '/fVQFPRuw3yWXojYDJvA5EoFjUOY.jpg', rating: 6.4 },
+    { id: 950387, title: 'A Minecraft Movie', date: '2025', poster: '/yFHHfHcUgGAxziP1C3lLt0q2T4s.jpg', rating: 6.2 },
+    { id: 552524, title: 'Lilo & Stitch', date: '2025', poster: '/ckQzKpQJO4ZQDCN5evdpKcfm7Ys.jpg', rating: 7.2 },
+    { id: 1228246, title: 'Five Nights at Freddy\'s 2', date: '2025', poster: '/udAxQEORq2I5wxI97N2TEqdhzBE.jpg', rating: 6.6 },
+    { id: 507089, title: 'Five Nights at Freddy\'s', date: '2023', poster: '/7BpNtNfxuocYEVREzVMO75hso1l.jpg', rating: 7.2 },
+    { id: 1721637, title: 'Five Nights at Freddy\'s 3', date: '', poster: '/wLWV1nMcmmais6GpPQpVFjZHTI2.jpg', rating: 0.0 },
+    { id: 360920, title: 'The Grinch', date: '2018', poster: '/Al7DMUp8bqUN4JwXVNxfJYyv5cH.jpg', rating: 6.9 },
+    { id: 391757, title: 'Never Back Down: No Surrender', date: '2016', poster: '/pHVswTDHAvq9Npi0XCZ0qVMSiM2.jpg', rating: 7.0 },
+    { id: 70006, title: 'Never Back Down 2: The Beatdown', date: '2011', poster: '/ywdD73k13XGho13MSUzQIDxD4iA.jpg', rating: 6.5 },
+    { id: 22164, title: 'Blood and Bone', date: '2009', poster: '/4XoqjwKhqN3GlGt0fQtcY2OhkZq.jpg', rating: 7.4 },
+    { id: 315635, title: 'Spider-Man: Homecoming', date: '2017', poster: '/c24sv2weTHPsmDa7jEMN0m2P3RT.jpg', rating: 7.3 },
+    { id: 634649, title: 'Spider-Man: No Way Home', date: '2021', poster: '/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg', rating: 7.9 },
+    { id: 1930, title: 'The Amazing Spider-Man', date: '2012', poster: '/3zbb5XD0hEA8IpAcUmv1J9Rej3B.jpg', rating: 6.8 },
+    { id: 429617, title: 'Spider-Man: Far From Home', date: '2019', poster: '/4q2NNj4S5dG2RLF9CpXsej7yXl.jpg', rating: 7.4 },
+    { id: 558, title: 'Spider-Man 2', date: '2004', poster: '/aGuvNAaaZuWXYQQ6N2v7DeuP6mB.jpg', rating: 7.3 },
+    { id: 102382, title: 'The Amazing Spider-Man 2', date: '2014', poster: '/bU7nTmvmy0h3VUP01v1T2imgH6N.jpg', rating: 6.6 },
+    { id: 335983, title: 'Venom', date: '2018', poster: '/2uNW4WbgBXL25BAbXGLnLqX71Sw.jpg', rating: 6.8 },
+    { id: 912649, title: 'Venom: The Last Dance', date: '2024', poster: '/vGXptEdgZIhPg3cGlc7e8sNPC2e.jpg', rating: 6.7 },
+    { id: 580489, title: 'Venom: Let There Be Carnage', date: '2021', poster: '/pzKsRuKLFmYrW5Q0q8E8G78Tcgo.jpg', rating: 6.7 },
+    { id: 1234731, title: 'Anaconda', date: '2025', poster: '/hBxN6dwrANN1ic3a4G9x6JZcR3C.jpg', rating: 5.8 },
+    { id: 299536, title: 'Avengers: Infinity War', date: '2018', poster: '/7WsyChQLEftFiDOVTGkv3hFpyyt.jpg', rating: 8.2 },
+    { id: 299534, title: 'Avengers: Endgame', date: '2019', poster: '/jtDv3lCnST0fZRvdYFwR5CVwK2x.jpg', rating: 8.2 },
+    { id: 24428, title: 'The Avengers', date: '2012', poster: '/RYMX2wcKCBAr24UyPD7xwmjaTn.jpg', rating: 8.1 },
+    { id: 99861, title: 'Avengers: Age of Ultron', date: '2015', poster: '/4ssDuvEDkSArWEdyBl2X5EHvYKU.jpg', rating: 7.3 },
+    { id: 1007757, title: 'Swapped', date: '2026', poster: '/tHhxWxge06goXU6ZQH1hj7vK8Hd.jpg', rating: 8.8 },
+    { id: 980431, title: 'Avatar Aang: The Last Airbender', date: '2026', poster: '/3sgnSfNT27Bx5O5ukr7B26mhEQq.jpg', rating: 8.9 },
+    { id: 13161, title: 'Big Stan', date: '2007', poster: '/3b7ElYoRckLht21qla5ONLSrMxw.jpg', rating: 6.6 },
+    { id: 9614, title: 'Happy Gilmore', date: '1996', poster: '/4RnCeRzvI1xk5tuNWjpDKzSnJDk.jpg', rating: 6.7 },
+    { id: 1263256, title: 'Happy Gilmore 2', date: '2025', poster: '/E3dPHPJigkXwuiE0n1vzz0se8a.jpg', rating: 6.5 },
+    { id: 377587, title: 'Meet the Blacks', date: '2016', poster: '/4pemUf5lKEzgxGebxxMVKL5NHSW.jpg', rating: 4.7 },
+    { id: 12133, title: 'Step Brothers', date: '2008', poster: '/psIPyMVIKJifrAFD8sCKDHiVIVK.jpg', rating: 6.6 },
+    { id: 345940, title: 'The Meg', date: '2018', poster: '/eyWICPcxOuTcDDDbTMOZawoOn8d.jpg', rating: 6.2 },
+    { id: 615656, title: 'Meg 2: The Trench', date: '2023', poster: '/4m1Au3YkjqsxF8iwQy0fPYSxE0h.jpg', rating: 6.3 },
+    { id: 635302, title: 'Demon Slayer -Kimetsu no Yaiba- The Movie: Mugen Train', date: '2020', poster: '/h8Rb9gBr48ODIwYUttZNYeMWeUU.jpg', rating: 8.2 },
+    { id: 328111, title: 'The Secret Life of Pets', date: '2016', poster: '/g3Hms6AE174doeGR1gz5zX5sVsv.jpg', rating: 6.3 },
+    { id: 412117, title: 'The Secret Life of Pets 2', date: '2019', poster: '/s9xg4V5EDKiphgIksVJ9gewBM11.jpg', rating: 6.9 },
+    { id: 269149, title: 'Zootopia', date: '2016', poster: '/hlK0e0wAQ3VLuJcsfIYPvb4JVud.jpg', rating: 7.8 },
+    { id: 1084242, title: 'Zootopia 2', date: '2025', poster: '/oJ7g2CifqpStmoYQyaLQgEU32qO.jpg', rating: 7.7 },
+    { id: 1591771, title: 'Zootopia 3', date: '', poster: '/aNJ44VZZKegXliZLR9THlRB7f1f.jpg', rating: 0.0 },
+    { id: 293660, title: 'Deadpool', date: '2016', poster: '/3E53WEZJqP6aM84D8CckXx4pIHw.jpg', rating: 7.6 },
+    { id: 533535, title: 'Deadpool & Wolverine', date: '2024', poster: '/8cdWjvZQUExUUTzyp4t6EDMubfO.jpg', rating: 7.6 },
+    { id: 383498, title: 'Deadpool 2', date: '2018', poster: '/gyfPKfFYcVW54MoqhYlwwDDIfJR.jpg', rating: 7.5 },
+    { id: 1255833, title: 'Whalefall', date: '2026', poster: '/vjTYUTgh9nO88i6HZ4YPRhiFL05.jpg', rating: 7.2 },
+    { id: 862, title: 'Toy Story', date: '1995', poster: '/uXDfjJbdP4ijW5hWSBrPrlKpxab.jpg', rating: 8.0 },
+    { id: 863, title: 'Toy Story 2', date: '1999', poster: '/4rbcp3ng8n1MKHjpeqW0L7Fnpzz.jpg', rating: 7.6 },
+    { id: 10193, title: 'Toy Story 3', date: '2010', poster: '/AbbXspMOwdvwWZgVN0nabZq03Ec.jpg', rating: 7.8 },
+    { id: 301528, title: 'Toy Story 4', date: '2019', poster: '/w9kR8qbmQ01HwnvK4alvnQ2ca0L.jpg', rating: 7.5 },
+    { id: 1084244, title: 'Toy Story 5', date: '2026', poster: '/sfQtVlIHljToOwYjhe21KPGzZWK.jpg', rating: 8.2 },
+    { id: 774741, title: 'Diary of a Wimpy Kid', date: '2021', poster: '/obg6lWuNaZkoSlwrVG4VVk4SmT.jpg', rating: 6.2 },
+    { id: 87428, title: 'That\'s My Boy', date: '2012', poster: '/oaLhdRsZ5Mq8VfZtA4Wlvjzzn0X.jpg', rating: 5.8 }
+  ];
+  var CURATED_TV = [
+    { id: 1405, name: 'Dexter', date: '2006', poster: '/i8ORB1biusVy703lGxUi5Rle6zA.jpg', rating: 8.2 },
+    { id: 2190, name: 'South Park', date: '1997', poster: '/k7n2EVge7G77eMr3brztRGG1fFU.jpg', rating: 8.3 },
+    { id: 66732, name: 'Stranger Things', date: '2016', poster: '/uOOtwVbSr4QDjAGIifLDwpb2Pdl.jpg', rating: 8.5 },
+    { id: 108978, name: 'Reacher', date: '2022', poster: '/f1VCQIG2iCyOookdgOzwtUpwWC0.jpg', rating: 8.1 },
+    { id: 79744, name: 'The Rookie', date: '2018', poster: '/70kTz0OmjjZe7zHvIDrq2iKW7PJ.jpg', rating: 8.5 },
+    { id: 60735, name: 'The Flash', date: '2014', poster: '/yZevl2vHQgmosfwUdVNzviIfaWS.jpg', rating: 7.7 },
+    { id: 456, name: 'The Simpsons', date: '1989', poster: '/tf0CUEynk6GfmrlHIQKQ5mfFP5P.jpg', rating: 8.0 },
+    { id: 61852, name: 'Henry Danger', date: '2014', poster: '/f3TEP5SROTpL6e520ohhSNbUv1E.jpg', rating: 8.3 },
+    { id: 99583, name: 'Danger Force', date: '2020', poster: '/gsvZYRnpcYJoefRlFWFKx9o0P4H.jpg', rating: 7.9 },
+    { id: 60625, name: 'Rick and Morty', date: '2013', poster: '/owhkU6KRqdXoUQpjV8uyZGPtX58.jpg', rating: 8.7 },
+    { id: 12225, name: 'Peppa Pig', date: '2004', poster: '/iwKVo3HlsyVNXCzFEkd0xHz3kGi.jpg', rating: 6.5 },
+    { id: 93405, name: 'Squid Game', date: '2021', poster: '/1QdXdRYfktUSONkl1oD5gc6Be0s.jpg', rating: 7.8 },
+    { id: 93392, name: 'Raising Dion', date: '2019', poster: '/nydKXBiLn4vpL1d5o1utbPKYdii.jpg', rating: 7.5 },
+    { id: 1622, name: 'Supernatural', date: '2005', poster: '/8iixmfGx5EIFPdpNvB2JvI3VIqX.jpg', rating: 8.3 },
+    { id: 1396, name: 'Breaking Bad', date: '2008', poster: '/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg', rating: 9.0 },
+    { id: 1668, name: 'Friends', date: '1994', poster: '/2koX1xLkpTQM4IZebYvKysFW1Nh.jpg', rating: 8.4 },
+    { id: 100757, name: 'Outer Banks', date: '2020', poster: '/ovDgO2LPfwdVRfvScAqo9aMiIW.jpg', rating: 8.2 },
+    { id: 201834, name: 'ted', date: '2024', poster: '/cPn71YFDENH0JkWUezlsLyWmLfN.jpg', rating: 8.0 }
+  ];
+  var CURATED_TV = [
+    { id: 1405, name: 'Dexter', date: '2006', poster: '/i8ORB1biusVy703lGxUi5Rle6zA.jpg', rating: 8.2 },
+    { id: 2190, name: 'South Park', date: '1997', poster: '/k7n2EVge7G77eMr3brztRGG1fFU.jpg', rating: 8.3 },
+    { id: 66732, name: 'Stranger Things', date: '2016', poster: '/uOOtwVbSr4QDjAGIifLDwpb2Pdl.jpg', rating: 8.5 },
+    { id: 108978, name: 'Reacher', date: '2022', poster: '/f1VCQIG2iCyOookdgOzwtUpwWC0.jpg', rating: 8.1 },
+    { id: 79744, name: 'The Rookie', date: '2018', poster: '/70kTz0OmjjZe7zHvIDrq2iKW7PJ.jpg', rating: 8.5 },
+    { id: 60735, name: 'The Flash', date: '2014', poster: '/yZevl2vHQgmosfwUdVNzviIfaWS.jpg', rating: 7.7 },
+    { id: 456, name: 'The Simpsons', date: '1989', poster: '/tf0CUEynk6GfmrlHIQKQ5mfFP5P.jpg', rating: 8.0 },
+    { id: 61852, name: 'Henry Danger', date: '2014', poster: '/f3TEP5SROTpL6e520ohhSNbUv1E.jpg', rating: 8.3 },
+    { id: 99583, name: 'Danger Force', date: '2020', poster: '/gsvZYRnpcYJoefRlFWFKx9o0P4H.jpg', rating: 7.9 },
+    { id: 60625, name: 'Rick and Morty', date: '2013', poster: '/owhkU6KRqdXoUQpjV8uyZGPtX58.jpg', rating: 8.7 },
+    { id: 12225, name: 'Peppa Pig', date: '2004', poster: '/iwKVo3HlsyVNXCzFEkd0xHz3kGi.jpg', rating: 6.5 },
+    { id: 93405, name: 'Squid Game', date: '2021', poster: '/1QdXdRYfktUSONkl1oD5gc6Be0s.jpg', rating: 7.8 },
+    { id: 93392, name: 'Raising Dion', date: '2019', poster: '/nydKXBiLn4vpL1d5o1utbPKYdii.jpg', rating: 7.5 },
+    { id: 1622, name: 'Supernatural', date: '2005', poster: '/8iixmfGx5EIFPdpNvB2JvI3VIqX.jpg', rating: 8.3 },
+    { id: 1396, name: 'Breaking Bad', date: '2008', poster: '/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg', rating: 9.0 },
+    { id: 1668, name: 'Friends', date: '1994', poster: '/2koX1xLkpTQM4IZebYvKysFW1Nh.jpg', rating: 8.4 },
+    { id: 100757, name: 'Outer Banks', date: '2020', poster: '/ovDgO2LPfwdVRfvScAqo9aMiIW.jpg', rating: 8.2 },
+    { id: 201834, name: 'ted', date: '2024', poster: '/cPn71YFDENH0JkWUezlsLyWmLfN.jpg', rating: 8.0 }
+  ];
+  var CURATED_TV = [
+    { id: 1405, name: 'Dexter', date: '2006', poster: '/i8ORB1biusVy703lGxUi5Rle6zA.jpg', rating: 8.2 },
+    { id: 2190, name: 'South Park', date: '1997', poster: '/k7n2EVge7G77eMr3brztRGG1fFU.jpg', rating: 8.3 },
+    { id: 66732, name: 'Stranger Things', date: '2016', poster: '/uOOtwVbSr4QDjAGIifLDwpb2Pdl.jpg', rating: 8.5 },
+    { id: 108978, name: 'Reacher', date: '2022', poster: '/f1VCQIG2iCyOookdgOzwtUpwWC0.jpg', rating: 8.1 },
+    { id: 79744, name: 'The Rookie', date: '2018', poster: '/70kTz0OmjjZe7zHvIDrq2iKW7PJ.jpg', rating: 8.5 },
+    { id: 60735, name: 'The Flash', date: '2014', poster: '/yZevl2vHQgmosfwUdVNzviIfaWS.jpg', rating: 7.7 },
+    { id: 456, name: 'The Simpsons', date: '1989', poster: '/tf0CUEynk6GfmrlHIQKQ5mfFP5P.jpg', rating: 8.0 },
+    { id: 61852, name: 'Henry Danger', date: '2014', poster: '/f3TEP5SROTpL6e520ohhSNbUv1E.jpg', rating: 8.3 },
+    { id: 99583, name: 'Danger Force', date: '2020', poster: '/gsvZYRnpcYJoefRlFWFKx9o0P4H.jpg', rating: 7.9 },
+    { id: 60625, name: 'Rick and Morty', date: '2013', poster: '/owhkU6KRqdXoUQpjV8uyZGPtX58.jpg', rating: 8.7 },
+    { id: 12225, name: 'Peppa Pig', date: '2004', poster: '/iwKVo3HlsyVNXCzFEkd0xHz3kGi.jpg', rating: 6.5 },
+    { id: 93405, name: 'Squid Game', date: '2021', poster: '/1QdXdRYfktUSONkl1oD5gc6Be0s.jpg', rating: 7.8 },
+    { id: 93392, name: 'Raising Dion', date: '2019', poster: '/nydKXBiLn4vpL1d5o1utbPKYdii.jpg', rating: 7.5 },
+    { id: 1622, name: 'Supernatural', date: '2005', poster: '/8iixmfGx5EIFPdpNvB2JvI3VIqX.jpg', rating: 8.3 },
+    { id: 1396, name: 'Breaking Bad', date: '2008', poster: '/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg', rating: 9.0 },
+    { id: 1668, name: 'Friends', date: '1994', poster: '/2koX1xLkpTQM4IZebYvKysFW1Nh.jpg', rating: 8.4 },
+    { id: 100757, name: 'Outer Banks', date: '2020', poster: '/ovDgO2LPfwdVRfvScAqo9aMiIW.jpg', rating: 8.2 },
+    { id: 201834, name: 'Ted', date: '2024', poster: '/cPn71YFDENH0JkWUezlsLyWmLfN.jpg', rating: 8.0 }
+  ];
+
   var MEDIA_CACHE = {};
   var MEDIA_MAX_PAGE = 500;
   var media = {
@@ -3268,7 +3415,9 @@ if(!document.body){
     loadingMore: false,
     item: null,
     seasons: [],
+    episodes: [],
     season: 1,
+    episode: 1,
     frame: null,
     stepTimer: 0
   };
@@ -3363,17 +3512,35 @@ if(!document.body){
     return d <= today;
   }
 
+  /* Expands the hand-picked catalogue into the shape the grid/player expect. */
+  function curatedList() {
+    if (media.kind === 'tv') {
+      return CURATED_TV.map(function (m) {
+        return {
+          id: m.id, name: m.name, first_air_date: m.date,
+          poster_path: m.poster, vote_average: m.rating
+        };
+      });
+    }
+    return CURATED_MOVIES.map(function (m) {
+      return {
+        id: m.id, title: m.title, release_date: m.date,
+        poster_path: m.poster, vote_average: m.rating
+      };
+    });
+  }
+
   function mediaCountLabel(n) {
     if (!els.mediaSub) return;
     els.mediaSub.textContent = n ? n + (n === 1 ? ' title' : ' titles') : '';
   }
 
   function mediaChipsMark() {
+    /* The catalogue is hand-picked now, so the live Trending/Popular/Top
+       filters no longer apply. */
     els.mediaChips.forEach(function (chip) {
-      var f = chip.getAttribute('data-filter');
-      var ok = !!(MEDIA_FILTERS[media.kind] && MEDIA_FILTERS[media.kind][f]);
-      chip.hidden = !ok;
-      chip.setAttribute('aria-pressed', ok && f === media.filter ? 'true' : 'false');
+      chip.hidden = true;
+      chip.setAttribute('aria-pressed', 'false');
     });
   }
 
@@ -3417,6 +3584,7 @@ if(!document.body){
       card.type = 'button';
       card.className = 'media-card';
       card.title = mediaName(item);
+      card.dataset.id = String(item.id);
       card.dataset.rating = item.vote_average ? Number(item.vote_average).toFixed(1) : '';
 
       var art = document.createElement('span');
@@ -3451,7 +3619,6 @@ if(!document.body){
       info.appendChild(year);
       card.appendChild(art);
       card.appendChild(info);
-      card.addEventListener('click', function () { openMedia(item); });
       frag.appendChild(card);
     });
     els.mediaGrid.appendChild(frag);
@@ -3502,73 +3669,24 @@ if(!document.body){
   function mediaLoad(filter, force) {
     if (!els.mediaGrid) return Promise.resolve();
     var kind = media.kind;
-    var key = kind + ':' + filter;
-    media.filter = filter;
+    media.filter = filter || 'trending';
     media.query = '';
     media.page = 1;
     media.maxPage = 1;
     media.loadingMore = false;
     mediaChipsMark();
     movieReset(kind === 'tv' ? 'Loading shows' : 'Loading movies');
-
-    var cached = MEDIA_CACHE[key];
-    if (!force && cached) {
-      media.items = cached.items;
-      media.page = cached.page;
-      media.maxPage = cached.maxPage;
-      renderMediaGrid(media.items);
-      mediaSettled();
-      return Promise.resolve();
-    }
-
-    if (els.mediaGrid) els.mediaGrid.hidden = true;
-    return mediaFetch(MEDIA_FILTERS[kind][filter]).then(function (data) {
-      var list = mediaParse(data, 1);
-      if (!list.length) throw new Error('empty list');
-      media.items = list;
-      mediaRemember();
-      renderMediaGrid(list);
-      mediaSettled();
-    }).catch(function () {
-      window.clearInterval(movieTicker);
-      if (els.movieStatus) els.movieStatus.textContent = 'Could not load the list. Try another tab.';
-      if (els.movieFill) els.movieFill.style.width = '0%';
-      if (els.movieLoad) {
-        els.movieLoad.hidden = false;
-        els.movieLoad.classList.remove('done');
-      }
-    });
+    var list = curatedList();
+    media.items = list;
+    renderMediaGrid(list);
+    mediaSettled();
+    if (!list.length && els.mediaSub) els.mediaSub.textContent = 'Nothing here yet';
+    return Promise.resolve();
   }
 
-  /* Appends the next page in place. Uses the same path builder as page 1 so
-     search results page too, and de-dupes ids TMDB repeats across pages. */
+  /* The curated catalogue fits on one page, so infinite scroll is a no-op. */
   function mediaMore() {
-    if (media.mode !== 'grid' || media.loadingMore) return Promise.resolve();
-    if (media.page >= media.maxPage) return Promise.resolve();
-    media.loadingMore = true;
-    var want = media.page + 1;
-    if (els.mediaSub) els.mediaSub.textContent = 'Loading more…';
-
-    return mediaFetch(mediaPagePath(want)).then(function (data) {
-      if (want !== media.page + 1) return;
-      var list = mediaParse(data, want);
-      var seen = {};
-      media.items.forEach(function (i) { seen[i.id] = 1; });
-      var fresh = list.filter(function (i) { return !seen[i.id]; });
-      media.page = want;
-      if (fresh.length) {
-        media.items = media.items.concat(fresh);
-        renderMediaGrid(fresh, true);
-      } else {
-        mediaCountLabel(els.mediaGrid.querySelectorAll('.media-card').length);
-      }
-      mediaRemember();
-    }).catch(function () {
-      /* keep whatever is on screen; the scroll handler can retry */
-      mediaCountLabel(els.mediaGrid.querySelectorAll('.media-card').length);
-    }).then(function () {
-      media.loadingMore = false;
-    });
+    return Promise.resolve();
   }
 
   function openMedia(item) {
@@ -3584,15 +3702,22 @@ if(!document.body){
       bits.push('English');
       els.mediaSub.textContent = bits.join(' · ');
     }
+    media.episodes = [];
+    media.season = 1;
+    media.episode = 1;
+    if (els.seasonSel) { els.seasonSel.hidden = true; els.seasonSel.textContent = ''; }
+    if (els.episodeSel) { els.episodeSel.hidden = true; els.episodeSel.textContent = ''; }
     mediaChrome('player');
     if (media.kind === 'tv') loadSeasons(item);
     else playMedia(1, 1);
   }
 
+  /* TV shows have every season's episodes loaded up front, so the player can
+     offer the whole run instead of only the first episode of season one. */
   function loadSeasons(item) {
     movieReset('Loading episodes');
     mediaFetch('/tv/' + item.id).then(function (data) {
-      if (!media.item || media.item.id !== item.id) return;
+      if (!media.item || media.item.id !== item.id) return null;
       var seasons = ((data && data.seasons) || []).filter(function (s) {
         return s && s.season_number > 0 && s.episode_count > 0;
       });
@@ -3608,35 +3733,88 @@ if(!document.body){
         });
         els.seasonSel.hidden = false;
       }
-      selectSeason(seasons[0].season_number, true);
+      return loadAllEpisodes(item.id, seasons);
+    }).then(function (eps) {
+      if (!media.item || media.item.id !== item.id) return;
+      if (!eps || !eps.length) throw new Error('no episodes');
+      media.episodes = eps;
+      media.season = eps[0].season;
+      media.episode = eps[0].episode;
+      fillEpisodeOptions(els.episodeSel, eps, media.season, media.episode);
+      tvBridge();
+      playMedia(media.season, media.episode);
     }).catch(function () {
       if (!media.item || media.item.id !== item.id) return;
+      media.episodes = [];
       playMedia(1, 1);
     });
+  }
+
+  function loadAllEpisodes(id, seasons) {
+    var all = [];
+    var index = 0;
+    function worker() {
+      if (index >= seasons.length) return Promise.resolve();
+      var s = seasons[index++];
+      return mediaFetch('/tv/' + id + '/season/' + s.season_number).then(function (data) {
+        var eps = ((data && data.episodes) || []).filter(function (e) {
+          return e && e.episode_number;
+        });
+        eps.forEach(function (e) {
+          all.push({ season: s.season_number, episode: e.episode_number, name: e.name || '' });
+        });
+        return worker();
+      }).catch(function () {
+        return worker();
+      });
+    }
+    var jobs = [];
+    var width = Math.min(3, seasons.length);
+    for (var i = 0; i < width; i++) jobs.push(worker());
+    return Promise.all(jobs).then(function () {
+      all.sort(function (a, b) {
+        return a.season - b.season || a.episode - b.episode;
+      });
+      return all;
+    });
+  }
+
+  /* The custom player overlay lives in a separate script scope, so the TV run
+     is shared through the window and episodes are requested with an event. */
+  function tvBridge() {
+    try {
+      window.__saleenTv = {
+        episodes: media.episodes || [],
+        season: media.season || 1,
+        episode: media.episode || 1
+      };
+    } catch (e) { }
+  }
+
+  function fillEpisodeOptions(sel, list, season, episode) {
+    if (!sel) return;
+    sel.textContent = '';
+    (list || []).forEach(function (ep) {
+      var opt = document.createElement('option');
+      opt.value = ep.season + ':' + ep.episode;
+      opt.textContent = 'S' + ep.season + ' E' + ep.episode + (ep.name ? ' · ' + ep.name : '');
+      sel.appendChild(opt);
+    });
+    if (season) sel.value = season + ':' + episode;
+    sel.hidden = !(list && list.length);
   }
 
   function selectSeason(number, autoplay) {
     media.season = number;
     if (els.seasonSel) { els.seasonSel.value = String(number); els.seasonSel.hidden = false; }
-    if (els.episodeSel) { els.episodeSel.textContent = ''; els.episodeSel.hidden = true; }
-    var id = media.item ? media.item.id : 0;
-    mediaFetch('/tv/' + id + '/season/' + number).then(function (data) {
-      if (!media.item || media.item.id !== id) return;
-      var eps = ((data && data.episodes) || []).filter(function (e) { return e && e.episode_number; });
-      if (!eps.length) throw new Error('no episodes');
-      if (els.episodeSel) {
-        eps.forEach(function (e) {
-          var opt = document.createElement('option');
-          opt.value = String(e.episode_number);
-          opt.textContent = 'E' + e.episode_number + (e.name ? ' · ' + e.name : '');
-          els.episodeSel.appendChild(opt);
-        });
-        els.episodeSel.hidden = false;
-      }
-      if (autoplay) playMedia(number, eps[0].episode_number);
-    }).catch(function () {
+    var list = (media.episodes || []).filter(function (ep) { return ep.season === number; });
+    if (!list.length) {
+      if (els.episodeSel) { els.episodeSel.textContent = ''; els.episodeSel.hidden = true; }
       if (autoplay) playMedia(number, 1);
-    });
+      return;
+    }
+    fillEpisodeOptions(els.episodeSel, list, number, list[0].episode);
+    if (autoplay) playMedia(number, list[0].episode);
   }
 
   /* ---- resolving the stream (no iframe) ---- */
@@ -3855,6 +4033,88 @@ if(!document.body){
       });
   }
 
+  /* ---- movie availability: only keep titles that Vidrock can actually serve.
+     A title is playable when `movie/{id}` returns at least one HLS source.
+     Results are cached so paging/search do not re-ask for the same ids, and a
+     network failure keeps the card instead of hiding a film that may work. */
+
+  var VIDROCK_AVAIL_KEY = 'saleen.vidrock.avail.v1';
+  var VIDROCK_AVAIL_MS = 6 * 60 * 60 * 1000;
+  var VIDROCK_AVAIL_WORKERS = 4;
+  /* Last-resort list from the live audit, used only when the check itself
+     fails (school filter, offline) so these known-dead titles still go away. */
+  var VIDROCK_KNOWN_NONE = {
+    1379537: 1, 1796104: 1, 1078446: 1,
+    1519780: 1, 1538497: 1, 1301248: 1
+  };
+  var vidrockAvailCache = null;
+
+  function vidrockAvailRead() {
+    if (vidrockAvailCache) return vidrockAvailCache;
+    vidrockAvailCache = {};
+    try {
+      var saved = JSON.parse(localStorage.getItem(VIDROCK_AVAIL_KEY) || '{}');
+      if (saved && typeof saved === 'object') vidrockAvailCache = saved;
+    } catch (e) { }
+    return vidrockAvailCache;
+  }
+
+  function vidrockAvailWrite() {
+    try { localStorage.setItem(VIDROCK_AVAIL_KEY, JSON.stringify(vidrockAvailCache || {})); } catch (e) { }
+  }
+
+  /* Resolves true (has an HLS source), false (API answered with none) or null
+     (the check could not complete). */
+  function vidrockCheckMovie(id) {
+    var key = String(id);
+    var cache = vidrockAvailRead();
+    var hit = cache[key];
+    if (hit && typeof hit.has === 'boolean' && Date.now() - (hit.at || 0) < VIDROCK_AVAIL_MS) {
+      return Promise.resolve(hit.has);
+    }
+    return fetchWithTimeout(VIDROCK_API + 'movie/' + key, 9000, { headers: { accept: 'application/json' } })
+      .then(function (res) {
+        if (!res.ok) throw new Error('vidrock ' + res.status);
+        return res.json();
+      })
+      .then(function (map) {
+        var has = Object.keys(map || {}).some(function (name) {
+          var src = map[name];
+          return src && src.url && /^hls$/i.test(src.type || '');
+        });
+        cache[key] = { has: has, at: Date.now() };
+        vidrockAvailWrite();
+        return has;
+      })
+      .catch(function () { return null; });
+  }
+
+  /* Checks the list with a small worker pool, keeping the original order. */
+  function filterPlayableMovies(list, tick) {
+    if (media.kind !== 'movie' || !list || !list.length) return Promise.resolve(list || []);
+    var results = new Array(list.length);
+    var next = 0;
+    var done = 0;
+    function worker() {
+      if (next >= list.length) return Promise.resolve();
+      var at = next++;
+      var item = list[at];
+      return vidrockCheckMovie(item.id).then(function (has) {
+        done += 1;
+        if (tick) tick(done, list.length);
+        var drop = has === false || (has === null && VIDROCK_KNOWN_NONE[String(item.id)]);
+        results[at] = drop ? null : item;
+        return worker();
+      });
+    }
+    var jobs = [];
+    var width = Math.min(VIDROCK_AVAIL_WORKERS, list.length);
+    for (var i = 0; i < width; i++) jobs.push(worker());
+    return Promise.all(jobs).then(function () {
+      return results.filter(function (item) { return !!item; });
+    });
+  }
+
   /* Strips the PNG wrapper: 64 bytes of fake 1x1 PNG in front, sometimes a
      trailer behind. Returns the TS payload on a 188-byte packet boundary. */
   function tsPayload(buffer) {
@@ -3984,6 +4244,31 @@ if(!document.body){
     return -1;
   }
 
+  /* MPEG-2 CRC32, used by PAT/PMT sections. Rewriting a stream_type byte
+     without fixing the checksum makes strict demuxers drop the whole PMT. */
+  function tsCrc32(u, start, end) {
+    var crc = 0xffffffff;
+    for (var i = start; i < end; i++) {
+      crc ^= (u[i] & 0xff) << 24;
+      for (var b = 0; b < 8; b++) {
+        crc = (crc & 0x80000000) ? ((crc << 1) ^ 0x04c11db7) : (crc << 1);
+        crc = crc >>> 0;
+      }
+    }
+    return crc >>> 0;
+  }
+
+  function tsSignPmt(u, pmt) {
+    var total = 3 + (((u[pmt.offset + 1] & 0x0f) << 8) | u[pmt.offset + 2]);
+    var end = pmt.offset + total;
+    if (end > u.length || total < 8) return;
+    var crc = tsCrc32(u, pmt.offset, end - 4);
+    u[end - 4] = (crc >>> 24) & 0xff;
+    u[end - 3] = (crc >>> 16) & 0xff;
+    u[end - 2] = (crc >>> 8) & 0xff;
+    u[end - 1] = crc & 0xff;
+  }
+
   function englishTs(buffer, state) {
     var u = new Uint8Array(buffer);
     if (!u.length) return { data: buffer, english: true };
@@ -4008,6 +4293,7 @@ if(!document.body){
             try { u[audios[i].typeOffset] = 0x05; } catch (e) { }
           }
         }
+        try { tsSignPmt(u, sec.pmt); } catch (e) { }
       }
     }
     if (!state.checked) return { data: buffer, english: true };
@@ -4062,6 +4348,83 @@ if(!document.body){
     };
   }
 
+  /* Some of the stream hosts reject any request whose Origin is not vidrock.net.
+     A page can never set that header itself, so these are fetched through the
+     Wisp transport, which gives us the raw request. */
+  var VIDROCK_ORIGIN = 'https://vidrock.net';
+
+  function needsWisp(url) {
+    return /planetaryodyssey\.xyz|cdn2\.ngcloud\.app/i.test(String(url || ''));
+  }
+
+  function wispLoader(Hls, sourceLang) {
+    var Base = Hls.DefaultConfig.loader;
+    return class WispLoader extends Base {
+      constructor(config) {
+        super(config);
+        this._en = { checked: false, keepPid: -1, audios: null, sourceLang: sourceLang || '' };
+        this._killed = false;
+      }
+      load(context, config, callbacks) {
+        var self = this;
+        /* hls.js does not always fill context.type, but it does set the
+           response type: playlists are text, fragments are binary. */
+        var text = context.responseType !== 'arraybuffer';
+        var started = (window.performance && performance.now) ? performance.now() : Date.now();
+        self._killed = false;
+        function fail(err) {
+          if (self._killed) return;
+          if (callbacks.onError) {
+            callbacks.onError({ code: 0, text: (err && err.message) || 'stream request failed' }, context, null, null);
+          }
+        }
+        bootWisp().then(function (lc) {
+          if (self._killed) return null;
+          return lc.fetch(context.url, {
+            headers: {
+              origin: VIDROCK_ORIGIN,
+              referer: VIDROCK_ORIGIN + '/',
+              accept: '*/*'
+            }
+          });
+        }).then(function (res) {
+          if (!res || self._killed) return null;
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return text ? res.text() : res.arrayBuffer();
+        }).then(function (data) {
+          if (data == null || self._killed) return;
+          var now = (window.performance && performance.now) ? performance.now() : Date.now();
+          var size = text ? data.length : data.byteLength;
+          var response = { url: context.url, data: data };
+          var stats = {
+            aborted: false,
+            loaded: size, total: size, retry: 0,
+            chunkCount: 0, bwEstimate: 0,
+            loading: { start: started, first: now, end: now },
+            parsing: { start: 0, end: 0 },
+            buffering: { start: 0, first: 0, end: 0 }
+          };
+          try {
+            if (text) {
+              if (/^\uFEFF?#EXTM3U/.test(data)) response.data = englishOnlyPlaylist(data);
+            } else if (data instanceof ArrayBuffer) {
+              var result = englishTs(tsPayload(data), self._en);
+              if (!result.english) {
+                try { document.dispatchEvent(new CustomEvent('saleen:noenglish')); } catch (e) { }
+                if (callbacks.onError) callbacks.onError({ code: 0, text: 'no english audio' }, context, null, null);
+                return;
+              }
+              response.data = result.data;
+            }
+          } catch (e) { }
+          callbacks.onSuccess(response, stats, context, null);
+        }).catch(fail);
+      }
+      abort() { this._killed = true; }
+      destroy() { this._killed = true; }
+    };
+  }
+
   function stopPlayer() {
     window.clearTimeout(media.stepTimer);
     if (hlsPlayer) {
@@ -4108,6 +4471,14 @@ if(!document.body){
     var kind = media.kind === 'tv' ? 'tv' : 'movie';
     var s = Math.max(1, season || 1);
     var e = Math.max(1, episode || 1);
+    /* Every playback gets a token. When the user jumps to another episode or
+       title, the old stream's async callbacks must not tear down the new one. */
+    var token = (media.playToken = (media.playToken || 0) + 1);
+    media.season = s;
+    media.episode = e;
+    tvBridge();
+    if (els.seasonSel) els.seasonSel.value = String(s);
+    if (els.episodeSel && els.episodeSel.options.length) els.episodeSel.value = s + ':' + e;
     var src = '';
 
     stopPlayer();
@@ -4142,16 +4513,17 @@ if(!document.body){
 
     var settled = false;
     var giveUp = window.setTimeout(function () {
-      if (settled) return;
+      if (settled || token !== media.playToken) return;
       settled = true;
       embedFallback(src, 'Tap play');
-    }, 24000);
+    }, 45000);
 
     loadHls().then(function (Hls) {
       if (!Hls) throw new Error('no hls');
 
-      function tryStream(url, sourceLang) {
+      function tryStream(url, sourceLang, useWisp) {
         return new Promise(function (resolve, reject) {
+          if (token !== media.playToken) { reject(new Error('stale')); return; }
           var done = false;
           function finish(err) {
             if (done) return;
@@ -4161,7 +4533,7 @@ if(!document.body){
             if (err) reject(err); else resolve();
           }
           var noEnglish = function () { finish(new Error('no english audio')); };
-          var timer = window.setTimeout(function () { finish(new Error('stream timeout')); }, 25000);
+          var timer = window.setTimeout(function () { finish(new Error('stream timeout')); }, useWisp ? 45000 : 25000);
           document.addEventListener('saleen:noenglish', noEnglish);
           if (hlsPlayer) {
             try { hlsPlayer.destroy(); } catch (err) { }
@@ -4169,7 +4541,7 @@ if(!document.body){
           }
           var player = new Hls({
             enableWorker: true,
-            loader: pngLoader(Hls, sourceLang),
+            loader: useWisp ? wispLoader(Hls, sourceLang) : pngLoader(Hls, sourceLang),
             startLevel: -1,
             testBandwidth: true,
             startFragPrefetch: true,
@@ -4232,6 +4604,21 @@ if(!document.body){
          the real URL. The custom loader filters the playlist text in place, so
          relative variant/segment URLs still resolve against the real host. */
       function filteredPlaylist(url) {
+        if (needsWisp(url)) {
+          /* The host blocks anything that is not vidrock.net, so this check
+             has to go through the Wisp transport too. */
+          return bootWisp().then(function (lc) {
+            return lc.fetch(url, {
+              headers: { origin: VIDROCK_ORIGIN, referer: VIDROCK_ORIGIN + '/', accept: '*/*' }
+            });
+          }).then(function (res) {
+            if (!res.ok) throw new Error('playlist ' + res.status);
+            return res.text();
+          }).then(function (text) {
+            if (!/^\uFEFF?#EXTM3U/m.test(text)) throw new Error('bad playlist');
+            return url;
+          });
+        }
         return fetchWithTimeout(url, 12000, { headers: { accept: '*/*' } })
           .then(function (res) {
             if (!res.ok) throw new Error('playlist ' + res.status);
@@ -4243,17 +4630,24 @@ if(!document.body){
           });
       }
 
-      if (!settled) movieStep(45, 70, 'Loading the stream');
+      if (!settled && token === media.playToken) movieStep(45, 70, 'Loading the stream');
 
       var job = vidrockStream(kind, item.id, s, e)
         .then(function (found) {
-          if (!settled) movieStep(60, 82, 'Loading the stream');
-          var list = Array.isArray(found) ? found : [found];
+          if (settled || token !== media.playToken) throw new Error('stale');
+          movieStep(60, 82, 'Loading the stream');
+          var list = (Array.isArray(found) ? found : [found]).slice();
+          /* Sources that play over normal HTTPS are tried first; the Wisp
+             transport is only needed for the hosts that block the Origin. */
+          list.sort(function (a, b) {
+            return (needsWisp(a && a.url) ? 1 : 0) - (needsWisp(b && b.url) ? 1 : 0);
+          });
           var chain = Promise.reject(new Error('none'));
           list.forEach(function (source) {
             chain = chain.catch(function () {
+              if (token !== media.playToken) throw new Error('stale');
               return filteredPlaylist(source.url).then(function (url) {
-                return tryStream(url, source.language);
+                return tryStream(url, source.language, needsWisp(source.url));
               });
             });
           });
@@ -4262,20 +4656,20 @@ if(!document.body){
 
       job.then(function () {
         window.clearTimeout(giveUp);
-        if (settled) return;
+        if (settled || token !== media.playToken) return;
         settled = true;
         movieStep(100, 100, 'Playing');
         movieDone();
         video.play().catch(function () { tapBtn.hidden = false; });
       }).catch(function () {
         window.clearTimeout(giveUp);
-        if (settled) return;
+        if (settled || token !== media.playToken) return;
         settled = true;
         embedFallback(src, 'Tap play');
       });
     }).catch(function () {
       window.clearTimeout(giveUp);
-      if (settled) return;
+      if (settled || token !== media.playToken) return;
       settled = true;
       embedFallback(src, 'Tap play');
     });
@@ -4293,25 +4687,20 @@ if(!document.body){
   }
 
   function doMediaSearch(q) {
-    if (!q) { mediaLoad(media.filter, false); return; }
-    media.query = q;
+    var needle = String(q || '').trim().toLowerCase();
+    media.query = needle;
     media.page = 1;
     media.maxPage = 1;
     media.loadingMore = false;
-    if (els.mediaGrid) els.mediaGrid.hidden = true;
-    movieReset('Searching');
-    mediaFetch(mediaPagePath(1)).then(function (data) {
-      if (media.query !== q) return;
-      var list = mediaParse(data, 1);
-      media.items = list;
-      mediaRemember();
-      renderMediaGrid(list);
-      mediaSettled();
-      if (!list.length && els.mediaSub) els.mediaSub.textContent = 'No matches';
-    }).catch(function () {
-      window.clearInterval(movieTicker);
-      if (els.movieStatus) els.movieStatus.textContent = 'Search failed. Try again.';
+    movieReset(needle ? 'Searching' : 'Loading');
+    var all = curatedList();
+    var list = !needle ? all : all.filter(function (item) {
+      return mediaName(item).toLowerCase().indexOf(needle) >= 0;
     });
+    media.items = list;
+    renderMediaGrid(list);
+    mediaSettled();
+    if (!list.length && els.mediaSub) els.mediaSub.textContent = 'No matches';
   }
 
   function startMusic() {
@@ -4379,11 +4768,6 @@ if(!document.body){
     if (els.mediaTitle) els.mediaTitle.textContent = MODE_TITLES[next === 'tv' ? 'tv' : 'movies'];
     mediaChipsMark();
 
-    if (media.items.length) {
-      renderMediaGrid(media.items);
-      if (els.movieLoad) els.movieLoad.classList.add('done');
-      return;
-    }
     mediaLoad(media.filter, false);
   }
 
@@ -4417,6 +4801,16 @@ if(!document.body){
         var box = els.mediaGrid;
         if (box.scrollTop + box.clientHeight >= box.scrollHeight - 800) mediaMore();
       }, { passive: true });
+      /* Resolve the card by id at click time, so a re-render can never leave a
+         stale card pointing at a different title. */
+      els.mediaGrid.addEventListener('click', function (e) {
+        var card = e.target && e.target.closest ? e.target.closest('.media-card') : null;
+        if (!card) return;
+        var id = Number(card.getAttribute('data-id'));
+        for (var i = 0; i < media.items.length; i++) {
+          if (Number(media.items[i].id) === id) { openMedia(media.items[i]); return; }
+        }
+      });
     }
     if (els.seasonSel) {
       els.seasonSel.addEventListener('change', function () {
@@ -4425,9 +4819,22 @@ if(!document.body){
     }
     if (els.episodeSel) {
       els.episodeSel.addEventListener('change', function () {
-        playMedia(media.season, Number(els.episodeSel.value) || 1);
+        var v = String(els.episodeSel.value || '').split(':');
+        var s = Number(v[0]) || media.season || 1;
+        var e = Number(v[1]) || 1;
+        media.season = s;
+        media.episode = e;
+        playMedia(s, e);
       });
     }
+    document.addEventListener('saleen:playepisode', function (e) {
+      var d = (e && e.detail) || {};
+      var s = Number(d.season) || media.season || 1;
+      var ep = Number(d.episode) || 1;
+      media.season = s;
+      media.episode = ep;
+      playMedia(s, ep);
+    });
   }
 
   mediaInit();
@@ -5439,6 +5846,31 @@ if(!document.body){
     meta.appendChild(titleEl);
     meta.appendChild(subEl);
     var tools = el('div', 'sp-tools');
+    /* TV gets an episode picker in the player itself, because the header that
+       holds the page-level selects is hidden while a video is playing. The
+       episode run is published by the catalogue script on window.__saleenTv. */
+    var tvState = null;
+    try { tvState = window.__saleenTv; } catch (e) { }
+    if (tvState && tvState.episodes && tvState.episodes.length) {
+      var epSel = el('select', 'sp-ep');
+      epSel.setAttribute('aria-label', 'Episode');
+      tvState.episodes.forEach(function (ep) {
+        var opt = el('option', '', 'S' + ep.season + ' E' + ep.episode + (ep.name ? ' · ' + ep.name : ''));
+        opt.value = ep.season + ':' + ep.episode;
+        epSel.appendChild(opt);
+      });
+      epSel.value = tvState.season + ':' + tvState.episode;
+      epSel.hidden = false;
+      epSel.addEventListener('change', function () {
+        var v = String(epSel.value || '').split(':');
+        var s = Number(v[0]) || 1;
+        var e = Number(v[1]) || 1;
+        document.dispatchEvent(new CustomEvent('saleen:playepisode', {
+          detail: { season: s, episode: e }
+        }));
+      });
+      tools.appendChild(epSel);
+    }
     var gearBtn = iconButton('sp-btn sp-gear', 'Settings', 'gear');
     var pipBtn = iconButton('sp-btn sp-pip', 'Picture in picture', 'pip');
     tools.appendChild(gearBtn);
@@ -5568,7 +6000,7 @@ if(!document.body){
     video.addEventListener('pause', show);
     video.addEventListener('play', show);
     ui.addEventListener('click', function (e) {
-      if (e.target.closest('button') || e.target.closest('.sp-seek') || e.target.closest('.sp-menu')) return;
+      if (e.target.closest('button') || e.target.closest('select') || e.target.closest('.sp-seek') || e.target.closest('.sp-menu')) return;
       if (video.paused) video.play().catch(function () {});
       else video.pause();
       show();
