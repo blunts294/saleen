@@ -951,6 +951,9 @@ body[data-mode="ai"] #toast{bottom:86px}
 #moviesView.playing-movie{padding-top:0}
 #moviesView.playing-movie .view-head{display:none}
 .movie-wrap video.movie-video{background:#000}
+/* The player window only appears once a stream is live, so a title that never
+   loads shows the loader/error screen and nothing else. */
+#movieWrap:not(.playing) video.movie-video{visibility:hidden}
 .sp-ui{
   position:absolute;inset:0;z-index:7;
   display:flex;flex-direction:column;justify-content:space-between;
@@ -2249,42 +2252,146 @@ if(!document.body){
   }
 
   /* ---- Wisp transport ----
-     The public CORS relays are rewritten HTML fetchers, not real proxies, and
-     they are the slow part of the browser view. Saleen can instead open a
-     WebSocket to a Wisp server and let libcurl.js do the TLS itself, so pages
-     are fetched end-to-end without a third party in the middle. The relays stay
-     as a fallback for when the socket is blocked. */
+     The video CDNs only answer requests that carry the vidrock Origin header,
+     and a page cannot set that header itself. A Wisp relay plus libcurl.js can,
+     so streams are fetched through it. The public relay refuses pages it does
+     not host, so libcurl runs inside a sandboxed frame: the frame's opaque
+     origin ("null") is accepted from any host, and the bytes come back over
+     postMessage. A relay link from start-wisp.ps1 still wins when present. */
 
   var WISP_WS = 'wss://wisp.mercurywork.shop/';
+  var WISP_KEY = 'saleen.relay.v1';
   var LIBCURL_JS = 'https://cdn.jsdelivr.net/npm/libcurl.js@0.7.5/libcurl.js';
   var LIBCURL_WASM = 'https://cdn.jsdelivr.net/npm/libcurl.js@0.7.5/libcurl.wasm';
   var wispBoot = null;
 
+  (function () {
+    try {
+      var hit = /[?&]wisp=([^&#]+)/.exec(window.location.search || '');
+      if (hit) {
+        var picked = decodeURIComponent(hit[1]);
+        if (/^wss?:\/\//i.test(picked)) localStorage.setItem(WISP_KEY, picked);
+      }
+      var saved = localStorage.getItem(WISP_KEY);
+      if (saved && /^wss?:\/\//i.test(saved)) WISP_WS = saved;
+    } catch (e) { }
+  })();
+
+  function wispFrameHtml() {
+    /* libcurl.js declares `const libcurl` at the top level of a classic script,
+       so evaluating the source hands back the API instead of a window member. */
+    return [
+      '<!doctype html><meta charset="utf-8"><script>',
+      'var lib=null,boot=null;',
+      'function load(){',
+      '  if(boot) return boot;',
+      '  boot=fetch(' + JSON.stringify(LIBCURL_JS) + ',{cache:"force-cache"})',
+      '    .then(function(r){ if(!r.ok) throw new Error("libcurl "+r.status); return r.text(); })',
+      '    .then(function(src){',
+      '      var lc=new Function(src+"\\n;return libcurl;")();',
+      '      return lc.load_wasm(' + JSON.stringify(LIBCURL_WASM) + ').then(function(){',
+      '        lc.set_websocket(' + JSON.stringify(WISP_WS) + ');',
+      '        return lc;',
+      '      });',
+      '    })',
+      '    .then(function(lc){ lib=lc; parent.postMessage({saleen:"wisp-ready"},"*"); return lc; })',
+      '    .catch(function(e){ boot=null; parent.postMessage({saleen:"wisp-down",message:String((e&&e.message)||e)},"*"); throw e; });',
+      '  return boot;',
+      '}',
+      'addEventListener("message",function(ev){',
+      '  var d=ev.data; if(!d||d.saleen!=="wisp-req") return;',
+      '  load().then(function(lc){ return lc.fetch(d.url,{headers:d.headers||{}}); })',
+      '    .then(function(r){ return r.arrayBuffer().then(function(b){',
+      '      parent.postMessage({saleen:"wisp-res",id:d.id,status:r.status,body:b},"*",[b]);',
+      '    }); })',
+      '    .catch(function(e){ parent.postMessage({saleen:"wisp-err",id:d.id,message:String((e&&e.message)||e)},"*"); });',
+      '});',
+      'load();',
+      '<\/script>'
+    ].join('\n');
+  }
+
   function bootWisp() {
     if (wispBoot) return wispBoot;
-    /* libcurl.js declares `const libcurl` at the top level of a classic
-       script, so it never becomes a window property. Evaluating the source
-       ourselves hands back the API object, which is what lets Saleen send
-       the Origin header the video CDN insists on. */
-    wispBoot = fetch(LIBCURL_JS, { cache: 'force-cache' })
-      .then(function (res) {
-        if (!res.ok) throw new Error('libcurl ' + res.status);
-        return res.text();
-      })
-      .then(function (src) {
-        if (!window.__saleenLibcurl) {
-          window.__saleenLibcurl = new Function(src + '\n;return libcurl;')();
+    wispBoot = new Promise(function (resolve, reject) {
+      var pending = {};
+      var seq = 0;
+      var dead = false;
+      var client = {
+        fetch: function (url, opts) {
+          return new Promise(function (res, rej) {
+            if (dead) { rej(new Error('relay unavailable')); return; }
+            var id = 'r' + (++seq);
+            pending[id] = { resolve: res, reject: rej };
+            try {
+              frame.contentWindow.postMessage({
+                saleen: 'wisp-req',
+                id: id,
+                url: String(url),
+                headers: (opts && opts.headers) || {}
+              }, '*');
+            } catch (e) {
+              delete pending[id];
+              rej(e);
+            }
+          });
         }
-        return window.__saleenLibcurl.load_wasm(LIBCURL_WASM);
-      })
-      .then(function () {
-        window.__saleenLibcurl.set_websocket(WISP_WS);
-        return window.__saleenLibcurl;
-      })
-      .catch(function (err) {
+      };
+      var frame = document.createElementNS('http://www.w3.org/1999/xhtml', 'iframe');
+      frame.setAttribute('sandbox', 'allow-scripts');
+      frame.setAttribute('title', 'relay');
+      frame.style.cssText = 'position:absolute;width:1px;height:1px;left:-9999px;top:-9999px;border:0';
+      var timer = window.setTimeout(function () { die(new Error('relay timeout')); }, 20000);
+      function die(err) {
+        if (dead) return;
+        dead = true;
+        window.clearTimeout(timer);
         wispBoot = null;
-        throw err;
+        try { if (frame.parentNode) frame.parentNode.removeChild(frame); } catch (e) { }
+        var keys = Object.keys(pending);
+        for (var i = 0; i < keys.length; i++) {
+          try { pending[keys[i]].reject(err); } catch (e) { }
+        }
+        pending = {};
+        reject(err);
+      }
+      window.addEventListener('message', function (ev) {
+        var d = ev.data;
+        if (!d || typeof d !== 'object') return;
+        if (d.saleen === 'wisp-ready') {
+          if (dead) return;
+          window.clearTimeout(timer);
+          resolve(client);
+          return;
+        }
+        if (d.saleen === 'wisp-down') {
+          die(new Error(d.message || 'relay down'));
+          return;
+        }
+        if (d.saleen !== 'wisp-res' && d.saleen !== 'wisp-err') return;
+        var job = pending[d.id];
+        if (!job) return;
+        delete pending[d.id];
+        if (d.saleen === 'wisp-err') {
+          job.reject(new Error(d.message || 'relay request failed'));
+          return;
+        }
+        job.resolve({
+          ok: d.status >= 200 && d.status < 300,
+          status: d.status,
+          text: function () {
+            return Promise.resolve(new TextDecoder('utf-8').decode(new Uint8Array(d.body)));
+          },
+          arrayBuffer: function () { return Promise.resolve(d.body); }
+        });
       });
+      try {
+        frame.srcdoc = wispFrameHtml();
+        (document.getElementById('saleen-root') || document.body).appendChild(frame);
+      } catch (e) {
+        die(e);
+      }
+    });
     return wispBoot;
   }
 
@@ -4427,6 +4534,7 @@ if(!document.body){
 
   function stopPlayer() {
     window.clearTimeout(media.stepTimer);
+    if (els.movieWrap) els.movieWrap.classList.remove('playing');
     if (hlsPlayer) {
       try { hlsPlayer.destroy(); } catch (e) { }
       hlsPlayer = null;
@@ -4488,7 +4596,7 @@ if(!document.body){
 
     var video = document.createElement('video');
     video.className = 'movie-video';
-    video.controls = true;
+    video.controls = false;
     video.autoplay = true;
     video.preload = 'metadata';
     video.setAttribute('playsinline', '');
@@ -4516,7 +4624,7 @@ if(!document.body){
       if (settled || token !== media.playToken) return;
       settled = true;
       embedFallback(src, 'Tap play');
-    }, 45000);
+    }, 60000);
 
     loadHls().then(function (Hls) {
       if (!Hls) throw new Error('no hls');
@@ -4533,7 +4641,7 @@ if(!document.body){
             if (err) reject(err); else resolve();
           }
           var noEnglish = function () { finish(new Error('no english audio')); };
-          var timer = window.setTimeout(function () { finish(new Error('stream timeout')); }, useWisp ? 45000 : 25000);
+          var timer = window.setTimeout(function () { finish(new Error('stream timeout')); }, useWisp ? 25000 : 12000);
           document.addEventListener('saleen:noenglish', noEnglish);
           if (hlsPlayer) {
             try { hlsPlayer.destroy(); } catch (err) { }
@@ -4660,6 +4768,7 @@ if(!document.body){
         settled = true;
         movieStep(100, 100, 'Playing');
         movieDone();
+        els.movieWrap.classList.add('playing');
         video.play().catch(function () { tapBtn.hidden = false; });
       }).catch(function () {
         window.clearTimeout(giveUp);
