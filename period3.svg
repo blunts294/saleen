@@ -1042,6 +1042,7 @@ body[data-mode="ai"] #toast{bottom:86px}
 }
 .sp-speed:hover{background:rgba(255,255,255,.08)}
 .sp-speed[aria-pressed="true"]{color:#fff;background:rgba(255,255,255,.12)}
+.sp-quality{margin-top:4px;border-top:1px solid rgba(255,255,255,.08)}
 
 </style>
 <script>
@@ -2259,7 +2260,7 @@ if(!document.body){
      origin ("null") is accepted from any host, and the bytes come back over
      postMessage. A relay link from start-wisp.ps1 still wins when present. */
 
-  var WISP_WS = 'wss://wisp.mercurywork.shop/';
+  var WISP_SERVERS = ['wss://wisp.freewisp.org/', 'wss://wisp.mercurywork.shop/'];
   var WISP_KEY = 'saleen.relay.v1';
   var LIBCURL_JS = 'https://cdn.jsdelivr.net/npm/libcurl.js@0.7.5/libcurl.js';
   var LIBCURL_WASM = 'https://cdn.jsdelivr.net/npm/libcurl.js@0.7.5/libcurl.wasm';
@@ -2273,16 +2274,17 @@ if(!document.body){
         if (/^wss?:\/\//i.test(picked)) localStorage.setItem(WISP_KEY, picked);
       }
       var saved = localStorage.getItem(WISP_KEY);
-      if (saved && /^wss?:\/\//i.test(saved)) WISP_WS = saved;
+      if (saved && /^wss?:\/\//i.test(saved)) WISP_SERVERS = [saved];
     } catch (e) { }
   })();
 
   function wispFrameHtml() {
     /* libcurl.js declares `const libcurl` at the top level of a classic script,
-       so evaluating the source hands back the API instead of a window member. */
+       so evaluating the source hands back the API instead of a window member.
+       Requests fall over to the next relay if the first one is down. */
     return [
       '<!doctype html><meta charset="utf-8"><script>',
-      'var lib=null,boot=null;',
+      'var boot=null,servers=' + JSON.stringify(WISP_SERVERS) + ',at=0;',
       'function load(){',
       '  if(boot) return boot;',
       '  boot=fetch(' + JSON.stringify(LIBCURL_JS) + ',{cache:"force-cache"})',
@@ -2290,17 +2292,23 @@ if(!document.body){
       '    .then(function(src){',
       '      var lc=new Function(src+"\\n;return libcurl;")();',
       '      return lc.load_wasm(' + JSON.stringify(LIBCURL_WASM) + ').then(function(){',
-      '        lc.set_websocket(' + JSON.stringify(WISP_WS) + ');',
+      '        lc.set_websocket(servers[0]);',
       '        return lc;',
       '      });',
       '    })',
-      '    .then(function(lc){ lib=lc; parent.postMessage({saleen:"wisp-ready"},"*"); return lc; })',
+      '    .then(function(lc){ parent.postMessage({saleen:"wisp-ready"},"*"); return lc; })',
       '    .catch(function(e){ boot=null; parent.postMessage({saleen:"wisp-down",message:String((e&&e.message)||e)},"*"); throw e; });',
       '  return boot;',
       '}',
+      'function grab(lc,d){',
+      '  return lc.fetch(d.url,{headers:d.headers||{}}).catch(function(e){',
+      '    if(at+1<servers.length){ at+=1; lc.set_websocket(servers[at]); return grab(lc,d); }',
+      '    throw e;',
+      '  });',
+      '}',
       'addEventListener("message",function(ev){',
       '  var d=ev.data; if(!d||d.saleen!=="wisp-req") return;',
-      '  load().then(function(lc){ return lc.fetch(d.url,{headers:d.headers||{}}); })',
+      '  load().then(function(lc){ return grab(lc,d); })',
       '    .then(function(r){ return r.arrayBuffer().then(function(b){',
       '      parent.postMessage({saleen:"wisp-res",id:d.id,status:r.status,body:b},"*",[b]);',
       '    }); })',
@@ -2322,7 +2330,15 @@ if(!document.body){
           return new Promise(function (res, rej) {
             if (dead) { rej(new Error('relay unavailable')); return; }
             var id = 'r' + (++seq);
-            pending[id] = { resolve: res, reject: rej };
+            pending[id] = {
+              resolve: res,
+              reject: rej,
+              timer: window.setTimeout(function () {
+                if (!pending[id]) return;
+                delete pending[id];
+                rej(new Error('relay request timeout'));
+              }, 18000)
+            };
             try {
               frame.contentWindow.postMessage({
                 saleen: 'wisp-req',
@@ -2372,6 +2388,7 @@ if(!document.body){
         var job = pending[d.id];
         if (!job) return;
         delete pending[d.id];
+        window.clearTimeout(job.timer);
         if (d.saleen === 'wisp-err') {
           job.reject(new Error(d.message || 'relay request failed'));
           return;
@@ -3446,7 +3463,16 @@ if(!document.body){
     { id: 301528, title: 'Toy Story 4', date: '2019', poster: '/w9kR8qbmQ01HwnvK4alvnQ2ca0L.jpg', rating: 7.5 },
     { id: 1084244, title: 'Toy Story 5', date: '2026', poster: '/sfQtVlIHljToOwYjhe21KPGzZWK.jpg', rating: 8.2 },
     { id: 774741, title: 'Diary of a Wimpy Kid', date: '2021', poster: '/obg6lWuNaZkoSlwrVG4VVk4SmT.jpg', rating: 6.2 },
-    { id: 87428, title: 'That\'s My Boy', date: '2012', poster: '/oaLhdRsZ5Mq8VfZtA4Wlvjzzn0X.jpg', rating: 5.8 }
+    { id: 87428, title: 'That\'s My Boy', date: '2012', poster: '/oaLhdRsZ5Mq8VfZtA4Wlvjzzn0X.jpg', rating: 5.8 },
+    { id: 4232, title: 'Scream', date: '1996', poster: '/lr9ZIrmuwVmZhpZuTCW8D9g0ZJe.jpg', rating: 7.4 },
+    { id: 420634, title: 'Terrifier', date: '2018', poster: '/fjXqhGmaeQpB73WerhrYU6HlyV5.jpg', rating: 6.3 },
+    { id: 663712, title: 'Terrifier 2', date: '2022', poster: '/qEAlwXbYk6IHA4ztoS2XFFaa7Xo.jpg', rating: 6.6 },
+    { id: 1034541, title: 'Terrifier 3', date: '2024', poster: '/ju10W5gl3PPK3b7TjEmVOZap51I.jpg', rating: 6.7 },
+    { id: 920, title: 'Cars', date: '2006', poster: '/2Touk3m5gzsqr1VsvxypdyHY5ci.jpg', rating: 7.1 },
+    { id: 49013, title: 'Cars 2', date: '2011', poster: '/okIz1HyxeVOMzYwwHUjH2pHi74I.jpg', rating: 6.2 },
+    { id: 260514, title: 'Cars 3', date: '2017', poster: '/zg5RDxvIIAKsucjuU2EZJIHEIvz.jpg', rating: 6.9 },
+    { id: 16996, title: '17 Again', date: '2009', poster: '/yEcfFXEWpuXcfsR9nKESVCFneqV.jpg', rating: 6.3 },
+    { id: 927, title: 'Gremlins', date: '1984', poster: '/6m0F7fsXjQvUbCZrPWcJNrjvIui.jpg', rating: 7.1 }
   ];
   var CURATED_TV = [
     { id: 1405, name: 'Dexter', date: '2006', poster: '/i8ORB1biusVy703lGxUi5Rle6zA.jpg', rating: 8.2 },
@@ -3466,47 +3492,9 @@ if(!document.body){
     { id: 1396, name: 'Breaking Bad', date: '2008', poster: '/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg', rating: 9.0 },
     { id: 1668, name: 'Friends', date: '1994', poster: '/2koX1xLkpTQM4IZebYvKysFW1Nh.jpg', rating: 8.4 },
     { id: 100757, name: 'Outer Banks', date: '2020', poster: '/ovDgO2LPfwdVRfvScAqo9aMiIW.jpg', rating: 8.2 },
-    { id: 201834, name: 'ted', date: '2024', poster: '/cPn71YFDENH0JkWUezlsLyWmLfN.jpg', rating: 8.0 }
-  ];
-  var CURATED_TV = [
-    { id: 1405, name: 'Dexter', date: '2006', poster: '/i8ORB1biusVy703lGxUi5Rle6zA.jpg', rating: 8.2 },
-    { id: 2190, name: 'South Park', date: '1997', poster: '/k7n2EVge7G77eMr3brztRGG1fFU.jpg', rating: 8.3 },
-    { id: 66732, name: 'Stranger Things', date: '2016', poster: '/uOOtwVbSr4QDjAGIifLDwpb2Pdl.jpg', rating: 8.5 },
-    { id: 108978, name: 'Reacher', date: '2022', poster: '/f1VCQIG2iCyOookdgOzwtUpwWC0.jpg', rating: 8.1 },
-    { id: 79744, name: 'The Rookie', date: '2018', poster: '/70kTz0OmjjZe7zHvIDrq2iKW7PJ.jpg', rating: 8.5 },
-    { id: 60735, name: 'The Flash', date: '2014', poster: '/yZevl2vHQgmosfwUdVNzviIfaWS.jpg', rating: 7.7 },
-    { id: 456, name: 'The Simpsons', date: '1989', poster: '/tf0CUEynk6GfmrlHIQKQ5mfFP5P.jpg', rating: 8.0 },
-    { id: 61852, name: 'Henry Danger', date: '2014', poster: '/f3TEP5SROTpL6e520ohhSNbUv1E.jpg', rating: 8.3 },
-    { id: 99583, name: 'Danger Force', date: '2020', poster: '/gsvZYRnpcYJoefRlFWFKx9o0P4H.jpg', rating: 7.9 },
-    { id: 60625, name: 'Rick and Morty', date: '2013', poster: '/owhkU6KRqdXoUQpjV8uyZGPtX58.jpg', rating: 8.7 },
-    { id: 12225, name: 'Peppa Pig', date: '2004', poster: '/iwKVo3HlsyVNXCzFEkd0xHz3kGi.jpg', rating: 6.5 },
-    { id: 93405, name: 'Squid Game', date: '2021', poster: '/1QdXdRYfktUSONkl1oD5gc6Be0s.jpg', rating: 7.8 },
-    { id: 93392, name: 'Raising Dion', date: '2019', poster: '/nydKXBiLn4vpL1d5o1utbPKYdii.jpg', rating: 7.5 },
-    { id: 1622, name: 'Supernatural', date: '2005', poster: '/8iixmfGx5EIFPdpNvB2JvI3VIqX.jpg', rating: 8.3 },
-    { id: 1396, name: 'Breaking Bad', date: '2008', poster: '/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg', rating: 9.0 },
-    { id: 1668, name: 'Friends', date: '1994', poster: '/2koX1xLkpTQM4IZebYvKysFW1Nh.jpg', rating: 8.4 },
-    { id: 100757, name: 'Outer Banks', date: '2020', poster: '/ovDgO2LPfwdVRfvScAqo9aMiIW.jpg', rating: 8.2 },
-    { id: 201834, name: 'ted', date: '2024', poster: '/cPn71YFDENH0JkWUezlsLyWmLfN.jpg', rating: 8.0 }
-  ];
-  var CURATED_TV = [
-    { id: 1405, name: 'Dexter', date: '2006', poster: '/i8ORB1biusVy703lGxUi5Rle6zA.jpg', rating: 8.2 },
-    { id: 2190, name: 'South Park', date: '1997', poster: '/k7n2EVge7G77eMr3brztRGG1fFU.jpg', rating: 8.3 },
-    { id: 66732, name: 'Stranger Things', date: '2016', poster: '/uOOtwVbSr4QDjAGIifLDwpb2Pdl.jpg', rating: 8.5 },
-    { id: 108978, name: 'Reacher', date: '2022', poster: '/f1VCQIG2iCyOookdgOzwtUpwWC0.jpg', rating: 8.1 },
-    { id: 79744, name: 'The Rookie', date: '2018', poster: '/70kTz0OmjjZe7zHvIDrq2iKW7PJ.jpg', rating: 8.5 },
-    { id: 60735, name: 'The Flash', date: '2014', poster: '/yZevl2vHQgmosfwUdVNzviIfaWS.jpg', rating: 7.7 },
-    { id: 456, name: 'The Simpsons', date: '1989', poster: '/tf0CUEynk6GfmrlHIQKQ5mfFP5P.jpg', rating: 8.0 },
-    { id: 61852, name: 'Henry Danger', date: '2014', poster: '/f3TEP5SROTpL6e520ohhSNbUv1E.jpg', rating: 8.3 },
-    { id: 99583, name: 'Danger Force', date: '2020', poster: '/gsvZYRnpcYJoefRlFWFKx9o0P4H.jpg', rating: 7.9 },
-    { id: 60625, name: 'Rick and Morty', date: '2013', poster: '/owhkU6KRqdXoUQpjV8uyZGPtX58.jpg', rating: 8.7 },
-    { id: 12225, name: 'Peppa Pig', date: '2004', poster: '/iwKVo3HlsyVNXCzFEkd0xHz3kGi.jpg', rating: 6.5 },
-    { id: 93405, name: 'Squid Game', date: '2021', poster: '/1QdXdRYfktUSONkl1oD5gc6Be0s.jpg', rating: 7.8 },
-    { id: 93392, name: 'Raising Dion', date: '2019', poster: '/nydKXBiLn4vpL1d5o1utbPKYdii.jpg', rating: 7.5 },
-    { id: 1622, name: 'Supernatural', date: '2005', poster: '/8iixmfGx5EIFPdpNvB2JvI3VIqX.jpg', rating: 8.3 },
-    { id: 1396, name: 'Breaking Bad', date: '2008', poster: '/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg', rating: 9.0 },
-    { id: 1668, name: 'Friends', date: '1994', poster: '/2koX1xLkpTQM4IZebYvKysFW1Nh.jpg', rating: 8.4 },
-    { id: 100757, name: 'Outer Banks', date: '2020', poster: '/ovDgO2LPfwdVRfvScAqo9aMiIW.jpg', rating: 8.2 },
-    { id: 201834, name: 'Ted', date: '2024', poster: '/cPn71YFDENH0JkWUezlsLyWmLfN.jpg', rating: 8.0 }
+    { id: 201834, name: 'Ted', date: '2024', poster: '/cPn71YFDENH0JkWUezlsLyWmLfN.jpg', rating: 8.0 },
+    { id: 34307, name: 'Shameless', date: '2011', poster: '/Yi3WVT6hOkPahOwwvmLmif1jhs.jpg', rating: 8.2 },
+    { id: 94245, name: 'Swagger', date: '2021', poster: '/nASkt8izgpR4toMYgiAnxfjWcE2.jpg', rating: 7.7 }
   ];
 
   var MEDIA_CACHE = {};
@@ -4430,6 +4418,12 @@ if(!document.body){
         this._en = { checked: false, keepPid: -1, audios: null, sourceLang: sourceLang || '' };
       }
       load(context, config, callbacks) {
+        /* The master playlist is handed over as a blob after the pre-flight
+           check, so it never needs another network trip. */
+        if (/^(blob|data):/i.test(context.url || '')) {
+          super.load(context, config, callbacks);
+          return;
+        }
         var done = callbacks.onSuccess;
         var state = this._en;
         callbacks.onSuccess = function (response, stats, ctx, net) {
@@ -4461,7 +4455,7 @@ if(!document.body){
   var VIDROCK_ORIGIN = 'https://vidrock.net';
 
   function needsWisp(url) {
-    return /planetaryodyssey\.xyz|cdn2\.ngcloud\.app/i.test(String(url || ''));
+    return /planetaryodyssey\.xyz|ngcloud\.app/i.test(String(url || ''));
   }
 
   function wispLoader(Hls, sourceLang) {
@@ -4474,6 +4468,11 @@ if(!document.body){
       }
       load(context, config, callbacks) {
         var self = this;
+        /* The pre-flighted master arrives as a blob; no relay needed for it. */
+        if (/^(blob|data):/i.test(context.url || '')) {
+          super.load(context, config, callbacks);
+          return;
+        }
         /* hls.js does not always fill context.type, but it does set the
            response type: playlists are text, fragments are binary. */
         var text = context.responseType !== 'arraybuffer';
@@ -4502,12 +4501,16 @@ if(!document.body){
           if (data == null || self._killed) return;
           var now = (window.performance && performance.now) ? performance.now() : Date.now();
           var size = text ? data.length : data.byteLength;
+          /* hls.js measures bandwidth between loading.first and loading.end.
+             Reporting both as "now" makes the sample zero-length, which drags
+             the estimate down and pins playback to the lowest level. */
+          var first = started + Math.max(30, Math.min(300, (now - started) * 0.25));
           var response = { url: context.url, data: data };
           var stats = {
             aborted: false,
             loaded: size, total: size, retry: 0,
-            chunkCount: 0, bwEstimate: 0,
-            loading: { start: started, first: now, end: now },
+            chunkCount: 0, bwEstimate: Math.round((size * 8000) / Math.max(1, now - first)),
+            loading: { start: started, first: first, end: now },
             parsing: { start: 0, end: 0 },
             buffering: { start: 0, first: 0, end: 0 }
           };
@@ -4538,6 +4541,7 @@ if(!document.body){
     if (hlsPlayer) {
       try { hlsPlayer.destroy(); } catch (e) { }
       hlsPlayer = null;
+      window.__saleenHls = null;
     }
     if (hlsBlob) { try { URL.revokeObjectURL(hlsBlob); } catch (e) { } hlsBlob = null; }
     if (playerVideo && playerVideo.parentNode) playerVideo.parentNode.removeChild(playerVideo);
@@ -4650,16 +4654,22 @@ if(!document.body){
           var player = new Hls({
             enableWorker: true,
             loader: useWisp ? wispLoader(Hls, sourceLang) : pngLoader(Hls, sourceLang),
+            /* Aim at 720p for the first fragment instead of starting at the
+               360p probe level, then let ABR climb to 1080p or fall back if
+               the relay cannot keep up. */
             startLevel: -1,
-            testBandwidth: true,
+            testBandwidth: false,
             startFragPrefetch: true,
-            abrEwmaDefaultEstimate: 8000000,
-            abrBandWidthFactor: 0.95,
-            abrBandWidthUpFactor: 0.8,
-            maxStarvationDelay: 2,
+            abrEwmaDefaultEstimate: 4200000,
+            abrBandWidthFactor: 0.6,
+            abrBandWidthUpFactor: 0.75,
+            abrEwmaFastVoD: 6,
+            abrEwmaSlowVoD: 20,
+            capLevelToPlayerSize: true,
+            maxStarvationDelay: 4,
             maxLoadingDelay: 4,
-            maxBufferLength: 24,
-            maxMaxBufferLength: 60,
+            maxBufferLength: 30,
+            maxMaxBufferLength: 90,
             backBufferLength: 30
           });
           hlsPlayer = player;
@@ -4681,10 +4691,21 @@ if(!document.body){
           }
           player.on(Hls.Events.MANIFEST_PARSED, function () {
             var cap = -1;
+            var prefer = -1;
             (player.levels || []).forEach(function (level, index) {
-              if (!level.height || level.height <= 1080) cap = index;
+              var height = level.height || 0;
+              if (!height || height <= 1080) cap = index;
+              if (height && height <= 720) prefer = index;
             });
             if (cap >= 0) player.autoLevelCapping = cap;
+            if (prefer < 0) prefer = cap;
+            /* Start pinned at 720p. The relay's first bandwidth sample comes
+               back far below the real throughput, so plain ABR dropped every
+               film to 360p a few seconds in. The quality menu still offers
+               Auto and 1080p. */
+            if (prefer >= 0 && !window.__saleenQualityPick) {
+              try { player.currentLevel = prefer; } catch (e) { }
+            }
             pickEnglishAudio();
           });
           player.on(Hls.Events.AUDIO_TRACKS_UPDATED, pickEnglishAudio);
@@ -4703,39 +4724,64 @@ if(!document.body){
             }
             finish(new Error('stream error'));
           });
+
+          /* If a pinned level cannot keep up, step down one level instead of
+             letting the film sit frozen on a spinning buffer. */
+          var stallTimer = 0;
+          function clearStall() { window.clearTimeout(stallTimer); stallTimer = 0; }
+          video.addEventListener('waiting', function () {
+            if (token !== media.playToken) return;
+            clearStall();
+            stallTimer = window.setTimeout(function () {
+              if (token !== media.playToken) return;
+              var at = player.currentLevel;
+              if (at > 0) {
+                try { player.currentLevel = at - 1; } catch (e) { }
+              }
+            }, 9000);
+          });
+          video.addEventListener('playing', clearStall);
+          video.addEventListener('seeked', clearStall);
           player.loadSource(url);
           player.attachMedia(video);
         });
       }
 
-      /* Check the master playlist before creating a player, then hand hls.js
-         the real URL. The custom loader filters the playlist text in place, so
-         relative variant/segment URLs still resolve against the real host. */
+      function absolutizePlaylist(text, base) {
+        return String(text || '').split(/\r?\n/).map(function (line) {
+          if (!line) return line;
+          if (line.charAt(0) === '#') {
+            return line.replace(/URI="([^"]*)"/g, function (all, uri) {
+              try { return 'URI="' + new URL(uri, base).href + '"'; } catch (e) { return all; }
+            });
+          }
+          try { return new URL(line, base).href; } catch (e) { return line; }
+        }).join('\n');
+      }
+
+      /* Check the master playlist before creating a player, then hand hls.js a
+         blob with the English-only, absolute-URL version. hls.js would
+         otherwise fetch the same master a second time. */
       function filteredPlaylist(url) {
-        if (needsWisp(url)) {
-          /* The host blocks anything that is not vidrock.net, so this check
-             has to go through the Wisp transport too. */
-          return bootWisp().then(function (lc) {
+        var job = needsWisp(url)
+          ? bootWisp().then(function (lc) {
+            /* The host blocks anything that is not vidrock.net, so this check
+               has to go through the Wisp transport too. */
             return lc.fetch(url, {
               headers: { origin: VIDROCK_ORIGIN, referer: VIDROCK_ORIGIN + '/', accept: '*/*' }
             });
-          }).then(function (res) {
-            if (!res.ok) throw new Error('playlist ' + res.status);
-            return res.text();
-          }).then(function (text) {
-            if (!/^\uFEFF?#EXTM3U/m.test(text)) throw new Error('bad playlist');
-            return url;
-          });
-        }
-        return fetchWithTimeout(url, 12000, { headers: { accept: '*/*' } })
-          .then(function (res) {
-            if (!res.ok) throw new Error('playlist ' + res.status);
-            return res.text();
           })
-          .then(function (text) {
-            if (!/^\uFEFF?#EXTM3U/m.test(text)) throw new Error('bad playlist');
-            return url;
-          });
+          : fetchWithTimeout(url, 12000, { headers: { accept: '*/*' } });
+        return job.then(function (res) {
+          if (!res.ok) throw new Error('playlist ' + res.status);
+          return res.text();
+        }).then(function (text) {
+          if (!/^\uFEFF?#EXTM3U/m.test(text)) throw new Error('bad playlist');
+          var clean = englishOnlyPlaylist(absolutizePlaylist(text, url));
+          if (hlsBlob) { try { URL.revokeObjectURL(hlsBlob); } catch (e) { } }
+          hlsBlob = URL.createObjectURL(new Blob([clean], { type: 'application/vnd.apple.mpegurl' }));
+          return hlsBlob;
+        });
       }
 
       if (!settled && token === media.playToken) movieStep(45, 70, 'Loading the stream');
@@ -4754,8 +4800,18 @@ if(!document.body){
           list.forEach(function (source) {
             chain = chain.catch(function () {
               if (token !== media.playToken) throw new Error('stale');
-              return filteredPlaylist(source.url).then(function (url) {
-                return tryStream(url, source.language, needsWisp(source.url));
+              function attempt() {
+                return filteredPlaylist(source.url).then(function (url) {
+                  return tryStream(url, source.language, needsWisp(source.url));
+                });
+              }
+              var began = Date.now();
+              return attempt().catch(function (err) {
+                if (token !== media.playToken) throw err;
+                /* A cold relay occasionally drops the very first request;
+                   retry quickly instead of rejecting the whole title. */
+                if (Date.now() - began > 6000) throw err;
+                return new Promise(function (resolve) { window.setTimeout(resolve, 300); }).then(attempt);
               });
             });
           });
@@ -4875,6 +4931,9 @@ if(!document.body){
     if (els.movieWrap) { els.movieWrap.textContent = ''; els.movieWrap.hidden = true; }
     mediaChrome('grid');
     if (els.mediaTitle) els.mediaTitle.textContent = MODE_TITLES[next === 'tv' ? 'tv' : 'movies'];
+    /* Warm the relay frame while the grid is being browsed, so the first
+       title does not pay the libcurl boot cost on top of its own load. */
+    window.setTimeout(function () { bootWisp().catch(function () { }); }, 250);
     mediaChipsMark();
 
     mediaLoad(media.filter, false);
@@ -6019,6 +6078,41 @@ if(!document.body){
       menu.appendChild(b);
     });
 
+    /* Quality picker. Auto is the default; a manual pick overrides ABR until
+       another title is opened. The levels only exist after the master
+       playlist is parsed, so the list is rebuilt every time the menu opens. */
+    var qualityBox = el('div', 'sp-quality');
+    menu.appendChild(qualityBox);
+    function buildQuality() {
+      while (qualityBox.firstChild) qualityBox.removeChild(qualityBox.firstChild);
+      var h = window.__saleenHls;
+      if (!h || !h.levels || h.levels.length < 2) return;
+      qualityBox.appendChild(el('div', 'sp-menu-label', 'Quality'));
+      var items = [{ label: 'Auto', level: -1, rank: 1e9 }];
+      var seen = {};
+      h.levels.forEach(function (lvl, index) {
+        var height = Math.round(lvl.height || 0);
+        if (!height || seen[height]) return;
+        seen[height] = true;
+        items.push({ label: height + 'p', level: index, rank: height });
+      });
+      items.sort(function (a, b) { return b.rank - a.rank; });
+      var current = h.autoLevelEnabled ? -1 : h.currentLevel;
+      items.forEach(function (item) {
+        var b = el('button', 'sp-speed sp-quality-pick', item.label);
+        b.type = 'button';
+        b.setAttribute('aria-pressed', item.level === current ? 'true' : 'false');
+        b.addEventListener('click', function () {
+          window.__saleenQualityPick = true;
+          try { h.currentLevel = item.level; } catch (e) { }
+          Array.prototype.forEach.call(qualityBox.querySelectorAll('button'), function (x) {
+            x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+          });
+        });
+        qualityBox.appendChild(b);
+      });
+    }
+
     ui.appendChild(top);
     ui.appendChild(bottom);
     ui.appendChild(menu);
@@ -6048,13 +6142,35 @@ if(!document.body){
       if (video.paused) video.play().catch(function () {});
       else video.pause();
     });
-    seekEl.addEventListener('click', function (e) {
-      if (!isFinite(video.duration) || !video.duration) return;
+    /* Tap to seek, or press and drag for a preview without firing a seek on
+       every pixel of movement. */
+    var scrubMoved = false, scrubStartX = 0;
+    function seekRatio(e) {
       var r = seekEl.getBoundingClientRect();
-      var ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
-      video.currentTime = ratio * video.duration;
-      paint();
+      if (!r.width) return null;
+      return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    }
+    seekEl.addEventListener('pointerdown', function (e) {
+      scrubMoved = false;
+      scrubStartX = e.clientX;
+      try { seekEl.setPointerCapture(e.pointerId); } catch (err) { }
     });
+    seekEl.addEventListener('pointermove', function (e) {
+      if (!seekEl.hasPointerCapture || !seekEl.hasPointerCapture(e.pointerId)) return;
+      if (Math.abs(e.clientX - scrubStartX) < 4) return;
+      scrubMoved = true;
+      var ratio = seekRatio(e);
+      if (ratio != null) progEl.style.width = (ratio * 100) + '%';
+    });
+    seekEl.addEventListener('pointerup', function (e) {
+      var ratio = seekRatio(e);
+      if (ratio != null && isFinite(video.duration) && video.duration) {
+        video.currentTime = ratio * video.duration;
+        paint();
+      }
+      scrubMoved = false;
+    });
+    seekEl.addEventListener('pointercancel', function () { scrubMoved = false; });
     muteBtn.addEventListener('click', function () { video.muted = !video.muted; syncVol(); });
     fullBtn.addEventListener('click', function () {
       if (document.fullscreenElement) {
@@ -6070,7 +6186,10 @@ if(!document.body){
         video.requestPictureInPicture().catch(function () {});
       }
     });
-    function toggleMenu() { menu.hidden = !menu.hidden; }
+    function toggleMenu() {
+      menu.hidden = !menu.hidden;
+      if (!menu.hidden) buildQuality();
+    }
     gearBtn.addEventListener('click', toggleMenu);
     moreBtn.addEventListener('click', toggleMenu);
     backBtn.addEventListener('click', function () {
