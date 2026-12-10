@@ -427,13 +427,10 @@ button{cursor:pointer}
 }
 .movie-note .ghost-btn{height:24px;padding:0 8px;font-size:10.5px}
 .movie-tap{
-  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;
-  padding:12px 30px;border-radius:8px;border:1px solid var(--accent-line);
-  background:rgba(198,202,210,.18);color:#fff;
-  font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
-  backdrop-filter:blur(8px);transition:background .15s ease;
+  position:absolute;left:0;top:0;width:100%;height:100%;z-index:3;
+  display:block;padding:0;border:0;
+  background:transparent;color:transparent;font-size:0;cursor:pointer;
 }
-.movie-tap:hover{background:rgba(198,202,210,.30)}
 .game-tap{
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;
   padding:13px 26px;border-radius:10px;border:1px solid var(--accent-line);
@@ -2260,7 +2257,7 @@ if(!document.body){
      origin ("null") is accepted from any host, and the bytes come back over
      postMessage. A relay link from start-wisp.ps1 still wins when present. */
 
-  var WISP_SERVERS = ['wss://wisp.freewisp.org/', 'wss://wisp.mercurywork.shop/'];
+  var WISP_SERVERS = ['wss://wisp.mercurywork.shop/', 'wss://wisp.freewisp.org/'];
   var WISP_KEY = 'saleen.relay.v1';
   var LIBCURL_JS = 'https://cdn.jsdelivr.net/npm/libcurl.js@0.7.5/libcurl.js';
   var LIBCURL_WASM = 'https://cdn.jsdelivr.net/npm/libcurl.js@0.7.5/libcurl.wasm';
@@ -2274,7 +2271,12 @@ if(!document.body){
         if (/^wss?:\/\//i.test(picked)) localStorage.setItem(WISP_KEY, picked);
       }
       var saved = localStorage.getItem(WISP_KEY);
-      if (saved && /^wss?:\/\//i.test(saved)) WISP_SERVERS = [saved];
+      if (saved && /^wss?:\/\//i.test(saved)) {
+        /* A saved tunnel goes first, but never becomes the only option: if it
+           is stale or down, the public relays still get a turn. */
+        var rest = WISP_SERVERS.filter(function (u) { return u !== saved; });
+        WISP_SERVERS = [saved].concat(rest);
+      }
     } catch (e) { }
   })();
 
@@ -2301,8 +2303,15 @@ if(!document.body){
       '  return boot;',
       '}',
       'function grab(lc,d){',
-      '  return lc.fetch(d.url,{headers:d.headers||{}}).catch(function(e){',
-      '    if(at+1<servers.length){ at+=1; lc.set_websocket(servers[at]); return grab(lc,d); }',
+      '  return new Promise(function(res,rej){',
+      '    var done=false;',
+      '    var timer=setTimeout(function(){ if(done) return; done=true; rej(new Error("relay timeout")); }, 8000);',
+      '    lc.fetch(d.url,{headers:d.headers||{}}).then(function(r){',
+      '      if(done) return; done=true; clearTimeout(timer); res(r);',
+      '    },function(e){ if(done) return; done=true; clearTimeout(timer); rej(e); });',
+      '  }).catch(function(e){',
+      '    if(at+1<servers.length){ at+=1; try{ lc.set_websocket(servers[at]); }catch(_){} return grab(lc,d); }',
+      '    at=0; try{ lc.set_websocket(servers[0]); }catch(_){}',
       '    throw e;',
       '  });',
       '}',
@@ -3472,7 +3481,8 @@ if(!document.body){
     { id: 49013, title: 'Cars 2', date: '2011', poster: '/okIz1HyxeVOMzYwwHUjH2pHi74I.jpg', rating: 6.2 },
     { id: 260514, title: 'Cars 3', date: '2017', poster: '/zg5RDxvIIAKsucjuU2EZJIHEIvz.jpg', rating: 6.9 },
     { id: 16996, title: '17 Again', date: '2009', poster: '/yEcfFXEWpuXcfsR9nKESVCFneqV.jpg', rating: 6.3 },
-    { id: 927, title: 'Gremlins', date: '1984', poster: '/6m0F7fsXjQvUbCZrPWcJNrjvIui.jpg', rating: 7.1 }
+    { id: 927, title: 'Gremlins', date: '1984', poster: '/6m0F7fsXjQvUbCZrPWcJNrjvIui.jpg', rating: 7.1 },
+    { id: 970284, title: 'Shooting Stars', date: '2023', poster: '/zLQHNW0XVT7IWjUahBlpVSba3sC.jpg', rating: 7.7 }
   ];
   var CURATED_TV = [
     { id: 1405, name: 'Dexter', date: '2006', poster: '/i8ORB1biusVy703lGxUi5Rle6zA.jpg', rating: 8.2 },
@@ -3494,7 +3504,9 @@ if(!document.body){
     { id: 100757, name: 'Outer Banks', date: '2020', poster: '/ovDgO2LPfwdVRfvScAqo9aMiIW.jpg', rating: 8.2 },
     { id: 201834, name: 'Ted', date: '2024', poster: '/cPn71YFDENH0JkWUezlsLyWmLfN.jpg', rating: 8.0 },
     { id: 34307, name: 'Shameless', date: '2011', poster: '/Yi3WVT6hOkPahOwwvmLmif1jhs.jpg', rating: 8.2 },
-    { id: 94245, name: 'Swagger', date: '2021', poster: '/nASkt8izgpR4toMYgiAnxfjWcE2.jpg', rating: 7.7 }
+    { id: 94245, name: 'Swagger', date: '2021', poster: '/nASkt8izgpR4toMYgiAnxfjWcE2.jpg', rating: 7.7 },
+    { id: 86831, name: 'Love, Death & Robots', date: '2019', poster: '/vL5BQvXH96cJzmNK5n7QliQxy90.jpg', rating: 8.2 },
+    { id: 67761, name: 'Legends of Chamberlain Heights', date: '2016', poster: '/oA9l1kHyvMGRPxmnXYWudeOeNeE.jpg', rating: 5.8 }
   ];
 
   var MEDIA_CACHE = {};
@@ -3540,7 +3552,7 @@ if(!document.body){
 
   function movieDone() {
     window.clearInterval(movieTicker);
-    movieStep(100, 100, 'Tap play');
+    movieStep(100, 100, 'Playing');
     window.setTimeout(function () {
       if (els.movieLoad) els.movieLoad.classList.add('done');
       if (els.movieWrap) els.movieWrap.hidden = false;
@@ -3550,6 +3562,8 @@ if(!document.body){
   function movieReset(text) {
     var retryBtn = document.getElementById('movieRetry');
     if (retryBtn) retryBtn.hidden = true;
+    var backBtn = document.getElementById('movieBack');
+    if (backBtn) backBtn.hidden = true;
     window.clearInterval(movieTicker);
     movieProgress = 0;
     movieTarget = 0;
@@ -3642,6 +3656,11 @@ if(!document.body){
   function mediaChrome(view) {
     var grid = view === 'grid';
     media.mode = grid ? 'grid' : 'player';
+    /* The detail header (season/episode/back) is part of the old layout. The
+       player supplies its own chrome, so the header is hidden from the moment
+       a title opens, including while it loads and if it fails. */
+    var viewEl = document.getElementById('moviesView');
+    if (viewEl) viewEl.classList.toggle('playing-movie', !grid);
     if (els.mediaGrid) els.mediaGrid.hidden = !grid;
     if (els.mediaFilters) els.mediaFilters.hidden = !grid;
     if (els.mediaSearch) els.mediaSearch.hidden = !grid;
@@ -4575,6 +4594,21 @@ if(!document.body){
       });
     }
     if (retry) retry.hidden = false;
+    /* The player header is hidden in player mode, so the error card needs its
+       own way back to the list. */
+    var back = document.getElementById('movieBack');
+    if (!back && els.movieLoad) {
+      back = document.createElement('button');
+      back.id = 'movieBack';
+      back.type = 'button';
+      back.className = 'movie-retry movie-back';
+      back.textContent = 'Back to list';
+      els.movieLoad.appendChild(back);
+      back.addEventListener('click', function () {
+        if (els.mediaBack) els.mediaBack.click();
+      });
+    }
+    if (back) back.hidden = false;
   }
 
   function playMedia(season, episode) {
@@ -4614,7 +4648,8 @@ if(!document.body){
     var tapBtn = document.createElement('button');
     tapBtn.type = 'button';
     tapBtn.className = 'movie-tap';
-    tapBtn.textContent = 'Play';
+    tapBtn.textContent = '';
+    tapBtn.setAttribute('aria-label', 'Play');
     tapBtn.hidden = true;
     els.movieWrap.appendChild(tapBtn);
     tapBtn.addEventListener('click', function () {
@@ -4645,19 +4680,19 @@ if(!document.body){
             if (err) reject(err); else resolve();
           }
           var noEnglish = function () { finish(new Error('no english audio')); };
-          var timer = window.setTimeout(function () { finish(new Error('stream timeout')); }, useWisp ? 25000 : 12000);
+          var timer = window.setTimeout(function () { finish(new Error('stream timeout')); }, useWisp ? 16000 : 11000);
           document.addEventListener('saleen:noenglish', noEnglish);
           if (hlsPlayer) {
             try { hlsPlayer.destroy(); } catch (err) { }
             hlsPlayer = null;
           }
           var player = new Hls({
-            enableWorker: true,
+            enableWorker: false,
             loader: useWisp ? wispLoader(Hls, sourceLang) : pngLoader(Hls, sourceLang),
-            /* Aim at 720p for the first fragment instead of starting at the
-               360p probe level, then let ABR climb to 1080p or fall back if
-               the relay cannot keep up. */
-            startLevel: -1,
+            /* Start on the light 360p level so the first frame arrives fast,
+               then hop to 720p as soon as the first fragment is in. ABR can
+               still move up to 1080p or down if the relay struggles. */
+            startLevel: 0,
             testBandwidth: false,
             startFragPrefetch: true,
             abrEwmaDefaultEstimate: 4200000,
@@ -4665,7 +4700,11 @@ if(!document.body){
             abrBandWidthUpFactor: 0.75,
             abrEwmaFastVoD: 6,
             abrEwmaSlowVoD: 20,
-            capLevelToPlayerSize: true,
+            /* hls.js's own pixel cap can zero out the only level of a
+               single-rendition (480p) stream while the video element is still
+               unsized, leaving the player stuck at currentLevel -1. The cap is
+               handled explicitly from the level list below instead. */
+            capLevelToPlayerSize: false,
             maxStarvationDelay: 4,
             maxLoadingDelay: 4,
             maxBufferLength: 30,
@@ -4689,6 +4728,7 @@ if(!document.body){
               try { player.audioTrack = best; } catch (e) { }
             }
           }
+          var preferLevel = -1, upgraded = false;
           player.on(Hls.Events.MANIFEST_PARSED, function () {
             var cap = -1;
             var prefer = -1;
@@ -4699,13 +4739,7 @@ if(!document.body){
             });
             if (cap >= 0) player.autoLevelCapping = cap;
             if (prefer < 0) prefer = cap;
-            /* Start pinned at 720p. The relay's first bandwidth sample comes
-               back far below the real throughput, so plain ABR dropped every
-               film to 360p a few seconds in. The quality menu still offers
-               Auto and 1080p. */
-            if (prefer >= 0 && !window.__saleenQualityPick) {
-              try { player.currentLevel = prefer; } catch (e) { }
-            }
+            preferLevel = prefer;
             pickEnglishAudio();
           });
           player.on(Hls.Events.AUDIO_TRACKS_UPDATED, pickEnglishAudio);
@@ -4716,11 +4750,36 @@ if(!document.body){
               pickEnglishAudio();
             }
           });
-          player.on(Hls.Events.FRAG_LOADED, function () { finish(); });
+          player.on(Hls.Events.FRAG_LOADED, function (evt, data) {
+            finish();
+            /* Once the light first fragment is buffered, move up to 720p
+               unless the viewer already chose a level. */
+            if (!upgraded && data && data.frag && data.frag.type === 'main') {
+              upgraded = true;
+              if (!window.__saleenQualityPick && preferLevel >= 0 && player.currentLevel < preferLevel) {
+                try { player.currentLevel = preferLevel; } catch (e) { }
+              }
+            }
+          });
+          var netRetries = 0;
+          var mediaRetries = 0;
           player.on(Hls.Events.ERROR, function (evt, data) {
             if (!data || !data.fatal) return;
-            if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+            if (data.type === Hls.ErrorTypes.NETWORK_ERROR && netRetries < 2) {
+              netRetries += 1;
               try { player.startLoad(); return; } catch (err) { }
+            }
+            /* A segment that reaches the buffer before hls.js has created its
+               video SourceBuffer throws bufferAppendError. Rebuilding the media
+               source (the documented recovery path) fixes it; without this the
+               title sits on a black player even though the stream is fine. */
+            if (data.type === Hls.ErrorTypes.MEDIA_ERROR && mediaRetries < 2) {
+              mediaRetries += 1;
+              try {
+                if (mediaRetries === 2) player.swapAudioCodec();
+                player.recoverMediaError();
+                return;
+              } catch (err) { }
             }
             finish(new Error('stream error'));
           });
@@ -4738,7 +4797,7 @@ if(!document.body){
               if (at > 0) {
                 try { player.currentLevel = at - 1; } catch (e) { }
               }
-            }, 9000);
+            }, 6000);
           });
           video.addEventListener('playing', clearStall);
           video.addEventListener('seeked', clearStall);
@@ -4778,9 +4837,39 @@ if(!document.body){
         }).then(function (text) {
           if (!/^\uFEFF?#EXTM3U/m.test(text)) throw new Error('bad playlist');
           var clean = englishOnlyPlaylist(absolutizePlaylist(text, url));
-          if (hlsBlob) { try { URL.revokeObjectURL(hlsBlob); } catch (e) { } }
-          hlsBlob = URL.createObjectURL(new Blob([clean], { type: 'application/vnd.apple.mpegurl' }));
-          return hlsBlob;
+          /* Some sources hand back a media playlist whose segments sit on a
+             different (expired) host. Check the first segment before
+             committing, otherwise the player burns its whole timeout on a
+             dead source and never reaches the next one. Relayed hosts are
+             skipped: their segments need the same Origin header. */
+          var master = /#EXT-X-STREAM-INF/i.test(clean);
+          var firstSeg = '';
+          if (!master) {
+            var lines = clean.split('\n');
+            for (var li = 0; li < lines.length; li++) {
+              if (lines[li] && lines[li].charAt(0) !== '#') { firstSeg = lines[li]; break; }
+            }
+          }
+          var probe = null;
+          if (firstSeg && /^https?:/i.test(firstSeg) && !/planetaryodyssey|ngcloud/i.test(firstSeg)) {
+            /* Probe through the same transport as the playlist: a relayed
+               source may also require the vidrock Origin on its segments,
+               and a plain fetch would just get 403/404 and reject a source
+               that actually works. */
+            probe = needsWisp(url)
+              ? bootWisp().then(function (lc) {
+                return lc.fetch(firstSeg, {
+                  headers: { origin: VIDROCK_ORIGIN, referer: VIDROCK_ORIGIN + '/', accept: '*/*', range: 'bytes=0-1' }
+                });
+              })
+              : fetchWithTimeout(firstSeg, 5000, { headers: { accept: '*/*', range: 'bytes=0-1' } });
+          }
+          return (probe || Promise.resolve()).then(function (res) {
+            if (res && !res.ok) throw new Error('segment ' + res.status);
+            if (hlsBlob) { try { URL.revokeObjectURL(hlsBlob); } catch (e) { } }
+            hlsBlob = URL.createObjectURL(new Blob([clean], { type: 'application/vnd.apple.mpegurl' }));
+            return hlsBlob;
+          });
         });
       }
 
@@ -4792,9 +4881,21 @@ if(!document.body){
           movieStep(60, 82, 'Loading the stream');
           var list = (Array.isArray(found) ? found : [found]).slice();
           /* Sources that play over normal HTTPS are tried first; the Wisp
-             transport is only needed for the hosts that block the Origin. */
+             transport is only needed for the hosts that block the Origin.
+             Among the relayed hosts, the plain ngcloud edge is the most
+             reliable, then Nova, while cdn2 is often 502. */
+          function hostRank(url) {
+            var s = String(url || '');
+            if (/planetaryodyssey\.xyz/i.test(s)) return 0;
+            if (/cdn\.ngcloud\.app/i.test(s)) return 1;
+            if (/cdn2\.ngcloud\.app/i.test(s)) return 3;
+            return 2;
+          }
           list.sort(function (a, b) {
-            return (needsWisp(a && a.url) ? 1 : 0) - (needsWisp(b && b.url) ? 1 : 0);
+            var wa = needsWisp(a && a.url) ? 1 : 0;
+            var wb = needsWisp(b && b.url) ? 1 : 0;
+            if (wa !== wb) return wa - wb;
+            return hostRank(a && a.url) - hostRank(b && b.url);
           });
           var chain = Promise.reject(new Error('none'));
           list.forEach(function (source) {
@@ -5006,6 +5107,9 @@ if(!document.body){
   }
 
   mediaInit();
+  /* Connect the relay during page idle, not when the user opens the grid, so
+     the first film they pick starts on a warm socket. */
+  window.setTimeout(function () { bootWisp().catch(function () { }); }, 1200);
 
   /* ---------------- games (GN Math catalogue, without the blocked host) ---------------- */
 
@@ -5016,14 +5120,18 @@ if(!document.body){
   var GAMES_HTML_BASE = 'https://raw.githubusercontent.com/gn-math/html/main/';
   var GAMES_NPM_BASE = 'https://cdn.jsdelivr.net/npm/gn-math.github.io-main@1.0.5/html-main/';
   var GAMES_COVER_BASE = 'https://raw.githubusercontent.com/gn-math/covers/main/';
+  /* Only the hand-picked games are shown. Ids come from gn-math's
+     zones.json and the order below is the order on screen. */
+  var GAME_PICKS = [0, 10, 11, 115, 90, 102, 108, 181, 112, 125, 266, 272, 868, 875, 881, 853];
   var GAMES_CATALOGS = [
     'https://raw.githubusercontent.com/gn-math/assets/main/zones.json',
     'https://cdn.jsdelivr.net/npm/gn-math.github.io-main@1.0.5/zones.json'
   ];
-  var GAMES_CACHE_KEY = 'saleen.games.catalog.v3';
+  var GAMES_CACHE_KEY = 'saleen.games.catalog.v4';
   var GAMES_CACHE_MS = 6 * 60 * 60 * 1000;
   var gameCatalog = null;
   var gameFrame = null;
+  var gameHtmlCache = {};
 
   /* Covers: resize CDNs first (a few KB instead of ~100KB), then three GitHub
      mirrors. If every source fails the card keeps its gradient and shows the
@@ -5046,11 +5154,22 @@ if(!document.body){
     img.src = GAME_COVER_SOURCES[0](id);
   }
 
+  /* Keep only the hand-picked games, in the order they were chosen. */
+  function applyGamePicks(list) {
+    var byId = {};
+    (list || []).forEach(function (g) { if (g) byId[String(g.id)] = g; });
+    var out = [];
+    GAME_PICKS.forEach(function (id) {
+      if (byId[String(id)]) out.push(byId[String(id)]);
+    });
+    return out;
+  }
+
   function readGameCache() {
     try {
       var saved = JSON.parse(localStorage.getItem(GAMES_CACHE_KEY) || 'null');
       if (saved && Array.isArray(saved.list) && saved.list.length && Date.now() - saved.at < GAMES_CACHE_MS) {
-        return saved.list;
+        return applyGamePicks(saved.list);
       }
     } catch (e) {}
     return null;
@@ -5261,7 +5380,8 @@ if(!document.body){
       var playable = list.filter(function (g) {
         return g && g.id >= 0 && g.name && typeof g.url === 'string' && /\.html$/.test(g.url);
       });
-      if (playable.length < 20) throw new Error('catalogue too small');
+      playable = applyGamePicks(playable);
+      if (playable.length < 10) throw new Error('catalogue too small');
       return playable;
     });
   }
@@ -5391,7 +5511,15 @@ if(!document.body){
       };
     });
 
-    tryEach(pull).then(function (html) {
+    /* Reopening a game in the same visit is instant: the fixed page is kept
+       in memory, so no network round-trip and no second ad-strip pass. */
+    var job = gameHtmlCache[g.id];
+    if (!job) {
+      job = tryEach(pull);
+      job.catch(function () { delete gameHtmlCache[g.id]; });
+      gameHtmlCache[g.id] = job;
+    }
+    job.then(function (html) {
       if (!els.gameWrap || (els.gameGrid && !els.gameGrid.hidden)) return;
       gameFrame = document.createElement('iframe');
       gameFrame.title = g.name;
@@ -6264,14 +6392,11 @@ if(!document.body){
   var movieWrapEl = document.getElementById('movieWrap');
   var moviesViewEl = document.getElementById('moviesView');
   function syncPlayerMode() {
-    var on = !!(movieWrapEl && movieWrapEl.querySelector('video.movie-video'));
-    if (moviesViewEl) {
-      if (on) moviesViewEl.classList.add('playing-movie');
-      else moviesViewEl.classList.remove('playing-movie');
-    }
-    /* If the video went away (error, close, fallback), drop the overlay too so
-       it can never sit on top of an empty box or an iframe. */
-    if (!on && movieWrapEl) {
+    /* Player mode is decided by the view, not by whether a <video> exists yet:
+       during loading and on an error card the header must stay out of the way,
+       so the same player chrome is used from the first frame to the error. */
+    var v = movieWrapEl && movieWrapEl.querySelector('video.movie-video');
+    if (!v && movieWrapEl) {
       Array.prototype.forEach.call(movieWrapEl.querySelectorAll('.sp-ui'), function (n) {
         if (n.parentNode) n.parentNode.removeChild(n);
       });
