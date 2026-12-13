@@ -212,6 +212,7 @@ button{cursor:pointer}
 }
 .hero-meme{
   width:min(600px,80vw);max-height:48vh;aspect-ratio:16/9;margin:0;overflow:hidden;
+  position:relative;
   border:1px solid var(--line);border-radius:14px;
   background:var(--panel-2);box-shadow:0 18px 44px rgba(0,0,0,.5);
   opacity:0;transform:translateY(8px) scale(.985);cursor:pointer;
@@ -219,7 +220,23 @@ button{cursor:pointer}
 }
 .hero-meme:hover{border-color:var(--line-soft)}
 .hero-meme.show{opacity:1;transform:none}
-.hero-meme img{display:block;width:100%;height:100%;object-fit:contain;background:#0a0a0c}
+.hero-meme img,.hero-meme video{display:block;width:100%;height:100%;object-fit:contain;background:#0a0a0c}
+.meme-btn{
+  position:absolute;display:grid;place-items:center;
+  width:32px;height:32px;padding:0;border:1px solid rgba(255,255,255,.16);border-radius:50%;
+  background:rgba(10,10,12,.62);color:#fff;cursor:pointer;
+  opacity:.82;transition:opacity .15s ease,background .15s ease,transform .15s ease;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+}
+.meme-btn:hover{opacity:1;background:rgba(10,10,12,.88)}
+.meme-btn:active{transform:scale(.94)}
+.meme-btn:focus-visible{outline:2px solid var(--accent-line);outline-offset:2px}
+.meme-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.meme-sound{top:10px;right:10px}
+.meme-next{right:10px;bottom:10px}
+.meme-sound .i-sound{display:none}
+.meme-sound.on .i-mute{display:none}
+.meme-sound.on .i-sound{display:block}
 .hero-car{
   width:136px;height:44px;display:block;
   background:var(--car-logo) center/contain no-repeat;
@@ -1570,7 +1587,15 @@ if(!document.body){
         </div>
 
         <figure class="hero-meme" id="heroMeme" hidden="hidden">
-          <img id="heroMemeImg" alt="" loading="lazy" decoding="async" />
+          <img id="heroMemeImg" alt="" loading="lazy" decoding="async" hidden="hidden" />
+          <video id="heroMemeVid" playsinline="playsinline" muted="muted" preload="metadata" hidden="hidden"></video>
+          <button type="button" class="meme-btn meme-sound" id="memeSound" aria-label="Unmute meme" aria-pressed="false" title="Unmute" hidden="hidden">
+            <svg xmlns="http://www.w3.org/2000/svg" class="i-mute" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" /><path d="m17 9 4 6M21 9l-4 6" /></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" class="i-sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" /><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /></svg>
+          </button>
+          <button type="button" class="meme-btn meme-next" id="memeNext" aria-label="Another meme" title="Another meme">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-.8 4.3" /><path d="M20 4v7h-7" /></svg>
+          </button>
         </figure>
 
         <p class="hero-date" id="heroDate"></p>
@@ -1999,83 +2024,168 @@ if(!document.body){
 
   /* ---------------- home memes ---------------- */
 
-  var MEME_SUBS = ['memes', 'me_irl', 'funny', 'dankmemes'];
-  var MEME_API = 'https://meme-api.com/gimme/';
-  var MEME_FALLBACK = 'https://api.imgflip.com/get_memes';
-  /* Edgy is fine; hate, sexual and self-harm bait is not. */
-  var MEME_BLOCK = /\b(nsfw|nazi|hitler|kkk|rape|raped|raping|molest\w*|pedo\w*|paedo\w*|suicide|kys)\b/i;
-  var memeTimer = null;
+  /* Every clip ships with the app on jsDelivr, so no third-party video host
+     (TikTok, Reddit, etc.) is contacted and domain filters never see one.
+     Each MP4 carries its own AAC track: clips start muted so they can
+     autoplay, and the speaker button turns the sound on and off. */
+  var MEME_BASE = 'https://cdn.jsdelivr.net/gh/blunts294/saleen@v20.2/memes/';
+  var MEME_CLIPS = [
+    { "file": "01.mp4", "poster": "01.jpg", "w": 416, "h": 720, "dur": 5, "title": "Gravity is at it again" },
+    { "file": "02.mp4", "poster": "02.jpg", "w": 360, "h": 640, "dur": 5, "title": "Deadlock VAs deserve a raise" },
+    { "file": "03.mp4", "poster": "03.jpg", "w": 406, "h": 720, "dur": 12, "title": "Just grab the candy!" },
+    { "file": "04.mp4", "poster": "04.jpg", "w": 406, "h": 720, "dur": 10, "title": "I'm too lazy to stir." },
+    { "file": "05.mp4", "poster": "05.jpg", "w": 406, "h": 720, "dur": 12, "title": "Bubbles bubbles bubbles" },
+    { "file": "06.mp4", "poster": "06.jpg", "w": 406, "h": 720, "dur": 15, "title": "Dog vs Cat" },
+    { "file": "07.mp4", "poster": "07.jpg", "w": 404, "h": 720, "dur": 7, "title": "Gotta have that Rizz" },
+    { "file": "08.mp4", "poster": "08.jpg", "w": 720, "h": 406, "dur": 7, "title": "Weakness identified" },
+    { "file": "09.mp4", "poster": "09.jpg", "w": 720, "h": 332, "dur": 6, "title": "Not the bees" },
+    { "file": "10.mp4", "poster": "10.jpg", "w": 720, "h": 406, "dur": 8, "title": "Don't kill meee~" },
+    { "file": "11.mp4", "poster": "11.jpg", "w": 406, "h": 720, "dur": 7, "title": "Screams in cockatoo" },
+    { "file": "12.mp4", "poster": "12.jpg", "w": 720, "h": 408, "dur": 4, "title": "Kick the Rabbid" },
+    { "file": "13.mp4", "poster": "13.jpg", "w": 406, "h": 720, "dur": 7, "title": "Launched" },
+    { "file": "14.mp4", "poster": "14.jpg", "w": 720, "h": 406, "dur": 12, "title": "Ain't no game like that game" }
+  ];
+
+  var memeNextTimer = null;
   var memeBusy = false;
   var memeShown = '';
+  var memeDeck = [];
+  var memeSoundOn = false;
+  var memeDims = null;
+  var memeToken = 0;
+  try { memeSoundOn = localStorage.getItem('saleen.meme.sound') === 'on'; } catch (e) {}
 
   function memeEls() {
     var fig = document.getElementById('heroMeme');
     var img = document.getElementById('heroMemeImg');
-    return fig && img ? { fig: fig, img: img } : null;
+    var vid = document.getElementById('heroMemeVid');
+    if (!fig || !img || !vid) return null;
+    return {
+      fig: fig, img: img, vid: vid,
+      sound: document.getElementById('memeSound'),
+      next: document.getElementById('memeNext')
+    };
   }
 
-  function preloadImage(url) {
-    return new Promise(function (resolve, reject) {
-      var probe = new Image();
-      probe.onload = function () { resolve(url); };
-      probe.onerror = function () { reject(new Error('meme image failed')); };
-      probe.src = url;
-    });
-  }
-
-  /* A safe, stable fallback: imgflip's classic template list. */
-  function randomFallbackMeme() {
-    return fetch(MEME_FALLBACK, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-      var list = (j && j.data && j.data.memes) || [];
-      var pick = null;
-      for (var i = 0; i < 4 && list.length; i += 1) {
-        var m = list[Math.floor(Math.random() * list.length)];
-        if (m && m.url && m.url !== memeShown) { pick = m; break; }
-      }
-      if (!pick) throw new Error('no meme');
-      return { url: pick.url, title: pick.name || 'meme' };
-    });
-  }
-
-  function apiMeme() {
-    var sub = MEME_SUBS[Math.floor(Math.random() * MEME_SUBS.length)];
-    return fetch(MEME_API + sub, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-      if (!j || j.nsfw || j.spoiler) throw new Error('skip meme');
-      if (MEME_BLOCK.test(String(j.title || ''))) throw new Error('blocked meme');
-      var url = String(j.url || '');
-      if (!/^https:\/\//i.test(url)) throw new Error('bad meme url');
-      /* Animated posts can be tens of MB; use Reddit's still preview instead. */
-      if (!/\.(jpe?g|png|webp)(\?|$)/i.test(url)) {
-        var preview = j.preview && j.preview.length ? j.preview[j.preview.length - 1] : '';
-        if (!preview) throw new Error('no still meme');
-        url = preview;
-      }
-      if (url === memeShown) throw new Error('same meme');
-      return { url: url, title: j.title || 'meme' };
-    });
-  }
-
-  function paintMeme(m) {
+  function sizeMemeCard(w, h) {
     var n = memeEls();
-    if (!n) return Promise.reject(new Error('no meme slot'));
-    return preloadImage(m.url).then(function () {
-      n.img.src = m.url;
-      n.img.alt = m.title;
-      n.fig.title = m.title + ' — click for another';
-      if (n.fig.hidden) {
-        n.fig.hidden = false;
-        window.requestAnimationFrame(function () { n.fig.classList.add('show'); });
-      }
-      memeShown = m.url;
-    });
+    if (!n || !w || !h) return;
+    memeDims = { w: w, h: h };
+    var maxW = Math.min(600, window.innerWidth * 0.8);
+    var maxH = window.innerHeight * 0.48;
+    var scale = Math.min(maxW / w, maxH / h);
+    n.fig.style.width = Math.max(140, Math.round(w * scale)) + 'px';
+    n.fig.style.height = Math.max(90, Math.round(h * scale)) + 'px';
+  }
+
+  function showMemeCard() {
+    var n = memeEls();
+    if (!n) return;
+    n.fig.hidden = false;
+    window.requestAnimationFrame(function () { n.fig.classList.add('show'); });
+  }
+
+  function updateMemeSound(n) {
+    if (!n || !n.sound) return;
+    var on = !n.vid.muted;
+    n.sound.classList.toggle('on', on);
+    n.sound.setAttribute('aria-pressed', on ? 'true' : 'false');
+    n.sound.setAttribute('aria-label', on ? 'Mute meme' : 'Unmute meme');
+    n.sound.setAttribute('title', on ? 'Mute' : 'Unmute');
+  }
+
+  function playVideoEl(n) {
+    if (!n) return;
+    n.vid.muted = !memeSoundOn;
+    updateMemeSound(n);
+    var p = null;
+    try { p = n.vid.play(); } catch (e) {}
+    if (p && p.catch) {
+      p.catch(function () {
+        /* A browser can refuse unmuted autoplay; keep the clip running
+           silently and let the speaker button bring the sound back. */
+        n.vid.muted = true;
+        updateMemeSound(n);
+        try { n.vid.play().catch(function () {}); } catch (e) {}
+      });
+    }
+  }
+
+  function stopMemeMedia() {
+    memeToken += 1;
+    window.clearTimeout(memeNextTimer);
+    memeNextTimer = null;
+    var n = memeEls();
+    if (!n) return;
+    n.vid.onended = null;
+    n.vid.onerror = null;
+    try { n.vid.pause(); } catch (e) {}
+    n.vid.removeAttribute('src');
+    n.vid.removeAttribute('poster');
+    try { n.vid.load(); } catch (e) {}
+    n.vid.hidden = true;
+    if (n.sound) n.sound.hidden = true;
+  }
+
+  function shuffleDeck() {
+    memeDeck = MEME_CLIPS.map(function (c, i) { return i; });
+    for (var i = memeDeck.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = memeDeck[i]; memeDeck[i] = memeDeck[j]; memeDeck[j] = t;
+    }
+    /* Never open a fresh pass with the clip that just played. */
+    if (memeDeck.length > 1 && MEME_CLIPS[memeDeck[memeDeck.length - 1]].file === memeShown) {
+      memeDeck.unshift(memeDeck.pop());
+    }
+  }
+
+  function nextClip() {
+    if (!memeDeck.length) shuffleDeck();
+    return MEME_CLIPS[memeDeck.pop()] || MEME_CLIPS[0];
+  }
+
+  function advanceMeme(delay) {
+    window.clearTimeout(memeNextTimer);
+    memeNextTimer = window.setTimeout(function () {
+      if (document.hidden) return;
+      if (document.body.dataset.mode !== 'home') return;
+      rotateMeme();
+    }, Math.max(0, delay || 0));
+  }
+
+  function paintClip(clip) {
+    var n = memeEls();
+    if (!n) return;
+    stopMemeMedia();
+    var token = memeToken;
+
+    memeShown = clip.file;
+    n.img.hidden = true;
+    n.img.removeAttribute('src');
+    n.vid.hidden = false;
+    if (n.sound) n.sound.hidden = false;
+    n.fig.title = clip.title + ' — click to pause';
+    sizeMemeCard(clip.w, clip.h);
+    n.vid.poster = MEME_BASE + clip.poster;
+    n.vid.src = MEME_BASE + clip.file;
+    showMemeCard();
+
+    n.vid.onended = function () {
+      if (token === memeToken) advanceMeme(700);
+    };
+    n.vid.onerror = function () {
+      if (token === memeToken) advanceMeme(400);
+    };
+    /* Safety net for a clip that stalls before `ended` fires. */
+    advanceMeme((clip.dur || 20) * 1000 + 4000);
+    playVideoEl(n);
   }
 
   function rotateMeme() {
     if (memeBusy) return;
     memeBusy = true;
-    apiMeme().catch(randomFallbackMeme).then(paintMeme).catch(function () { }).then(function () {
-      memeBusy = false;
-    });
+    paintClip(nextClip());
+    memeBusy = false;
   }
 
   function startMemeCycle() {
@@ -2083,20 +2193,39 @@ if(!document.body){
     if (!slot) return;
     if (!slot.fig.__memeTap) {
       slot.fig.__memeTap = true;
-      slot.fig.addEventListener('click', rotateMeme);
+      slot.fig.addEventListener('click', function () {
+        var n = memeEls();
+        if (!n) return;
+        if (n.vid.paused) playVideoEl(n);
+        else n.vid.pause();
+      });
+      if (slot.sound) {
+        slot.sound.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          var n = memeEls();
+          if (!n) return;
+          n.vid.muted = !n.vid.muted;
+          memeSoundOn = !n.vid.muted;
+          try { localStorage.setItem('saleen.meme.sound', memeSoundOn ? 'on' : 'off'); } catch (e) {}
+          if (!n.vid.muted && n.vid.paused) playVideoEl(n);
+          updateMemeSound(n);
+        });
+      }
+      if (slot.next) {
+        slot.next.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          rotateMeme();
+        });
+      }
+      window.addEventListener('resize', function () {
+        if (memeDims && document.body.dataset.mode === 'home') sizeMemeCard(memeDims.w, memeDims.h);
+      });
     }
     rotateMeme();
-    window.clearInterval(memeTimer);
-    memeTimer = window.setInterval(function () {
-      if (document.hidden) return;
-      if (document.body.dataset.mode !== 'home') return;
-      rotateMeme();
-    }, 20000);
   }
 
   function stopMemeCycle() {
-    window.clearInterval(memeTimer);
-    memeTimer = null;
+    stopMemeMedia();
   }
 
   /* ---------------- typewriter ---------------- */
@@ -6604,7 +6733,7 @@ if(!document.body){
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = window.setTimeout(function () { if (ctrl) ctrl.abort(); }, 7000);
     var t0 = window.performance && performance.now ? performance.now() : Date.now();
-    fetch('https://cdn.jsdelivr.net/gh/blunts294/saleen@v20.1/saleen.svg', {
+    fetch('https://cdn.jsdelivr.net/gh/blunts294/saleen@v20.2/saleen.svg', {
       method: 'HEAD', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined
     }).then(function (r) {
       window.clearTimeout(timer);
