@@ -210,6 +210,15 @@ button{cursor:pointer}
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
   margin:0 0 22px;
 }
+.hero-meme{
+  width:min(304px,64vw);aspect-ratio:16/9;margin:0;overflow:hidden;
+  border:1px solid var(--line);border-radius:12px;
+  background:var(--panel-2);box-shadow:0 16px 38px rgba(0,0,0,.45);
+  opacity:0;transform:translateY(8px) scale(.985);
+  transition:opacity .32s ease,transform .32s ease;
+}
+.hero-meme.show{opacity:1;transform:none}
+.hero-meme img{display:block;width:100%;height:100%;object-fit:cover;background:var(--panel-3)}
 .hero-car{
   width:136px;height:44px;display:block;
   background:var(--car-logo) center/contain no-repeat;
@@ -1080,6 +1089,7 @@ body[data-mode="ai"] #toast{bottom:86px}
   .tab{min-width:84px;max-width:130px}
   .new-tab .btn-label{display:none}
   .hero-word{font-size:31px}
+  .hero-meme{width:min(248px,72vw)}
   .view{padding-top:16px}
   .view-head h2{font-size:16px}
   .player-bar{padding:8px 8px 26px;gap:6px}
@@ -1558,6 +1568,10 @@ if(!document.body){
           <h1 class="hero-word">saleen</h1>
         </div>
 
+        <figure class="hero-meme" id="heroMeme" hidden="hidden">
+          <img id="heroMemeImg" alt="" loading="lazy" decoding="async" />
+        </figure>
+
         <p class="hero-date" id="heroDate"></p>
         <p class="hero-clock" id="heroTime">--:--</p>
       </section>
@@ -1980,6 +1994,98 @@ if(!document.body){
         weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
       });
     }
+  }
+
+  /* ---------------- home memes ---------------- */
+
+  var MEME_API = 'https://meme-api.com/gimme/memes';
+  var MEME_FALLBACK = 'https://api.imgflip.com/get_memes';
+  var memeTimer = null;
+  var memeBusy = false;
+  var memeShown = '';
+
+  function memeEls() {
+    var fig = document.getElementById('heroMeme');
+    var img = document.getElementById('heroMemeImg');
+    return fig && img ? { fig: fig, img: img } : null;
+  }
+
+  function preloadImage(url) {
+    return new Promise(function (resolve, reject) {
+      var probe = new Image();
+      probe.onload = function () { resolve(url); };
+      probe.onerror = function () { reject(new Error('meme image failed')); };
+      probe.src = url;
+    });
+  }
+
+  /* A safe, stable fallback: imgflip's classic template list. */
+  function randomFallbackMeme() {
+    return fetch(MEME_FALLBACK, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      var list = (j && j.data && j.data.memes) || [];
+      var pick = null;
+      for (var i = 0; i < 4 && list.length; i += 1) {
+        var m = list[Math.floor(Math.random() * list.length)];
+        if (m && m.url && m.url !== memeShown) { pick = m; break; }
+      }
+      if (!pick) throw new Error('no meme');
+      return { url: pick.url, title: pick.name || 'meme' };
+    });
+  }
+
+  function apiMeme() {
+    return fetch(MEME_API, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || j.nsfw || j.spoiler) throw new Error('skip meme');
+      var url = String(j.url || '');
+      if (!/^https:\/\//i.test(url)) throw new Error('bad meme url');
+      /* Animated posts can be tens of MB; use Reddit's still preview instead. */
+      if (!/\.(jpe?g|png|webp)(\?|$)/i.test(url)) {
+        var preview = j.preview && j.preview.length ? j.preview[j.preview.length - 1] : '';
+        if (!preview) throw new Error('no still meme');
+        url = preview;
+      }
+      if (url === memeShown) throw new Error('same meme');
+      return { url: url, title: j.title || 'meme' };
+    });
+  }
+
+  function paintMeme(m) {
+    var n = memeEls();
+    if (!n) return Promise.reject(new Error('no meme slot'));
+    return preloadImage(m.url).then(function () {
+      n.img.src = m.url;
+      n.img.alt = m.title;
+      n.fig.title = m.title;
+      if (n.fig.hidden) {
+        n.fig.hidden = false;
+        window.requestAnimationFrame(function () { n.fig.classList.add('show'); });
+      }
+      memeShown = m.url;
+    });
+  }
+
+  function rotateMeme() {
+    if (memeBusy) return;
+    memeBusy = true;
+    apiMeme().catch(randomFallbackMeme).then(paintMeme).catch(function () { }).then(function () {
+      memeBusy = false;
+    });
+  }
+
+  function startMemeCycle() {
+    if (!memeEls()) return;
+    rotateMeme();
+    window.clearInterval(memeTimer);
+    memeTimer = window.setInterval(function () {
+      if (document.hidden) return;
+      if (document.body.dataset.mode !== 'home') return;
+      rotateMeme();
+    }, 20000);
+  }
+
+  function stopMemeCycle() {
+    window.clearInterval(memeTimer);
+    memeTimer = null;
   }
 
   /* ---------------- typewriter ---------------- */
@@ -3780,6 +3886,9 @@ if(!document.body){
       els.reload.disabled = !(t.mode === 'web' && t.url);
     }
 
+    if (mode === 'home') startMemeCycle();
+    else stopMemeCycle();
+
     updateTitle();
   }
 
@@ -3915,12 +4024,11 @@ if(!document.body){
 
   /* ---------------- links ---------------- */
 
-  var LINKS_KEY = 'saleen.links.v3';
+  var LINKS_KEY = 'saleen.links.v4';
   var myLinks = [];
 
-  /* Every link, always present. Any that go missing are added back once, in
-     order, and duplicates are dropped. */
-  var KEEP_LINK = 'https://cdn.jsdelivr.net/gh/blunts294/saleen/app.xhtml';
+  /* The old shelves are gone. Only links the person adds from now on can
+     exist, and older saves are purged. */
   var SEED_LINKS = [];
 
   function seedLinks() {
@@ -3929,8 +4037,8 @@ if(!document.body){
     });
   }
 
-  /* One link only. Everything else that used to live on this shelf is dropped,
-     so the tab always shows exactly the single live address. */
+  /* The shelf starts empty; links saved by older builds are dropped, so no
+     stale address survives a reload. */
   function withSeedLinks() {
     return seedLinks();
   }
@@ -3939,7 +4047,7 @@ if(!document.body){
     try {
       /* Older builds saved a shelf of starter links under these keys. They are
          removed once so the Links tab starts genuinely empty. */
-      ['saleen.links.v1', 'saleen.links.v2'].forEach(function (k) {
+      ['saleen.links.v1', 'saleen.links.v2', 'saleen.links.v3'].forEach(function (k) {
         try { localStorage.removeItem(k); } catch (e) {}
       });
       var raw = localStorage.getItem(LINKS_KEY);
