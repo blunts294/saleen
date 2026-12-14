@@ -210,33 +210,82 @@ button{cursor:pointer}
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
   margin:0 0 22px;
 }
-.hero-meme{
-  width:min(600px,80vw);max-height:48vh;aspect-ratio:16/9;margin:0;overflow:hidden;
-  position:relative;
-  border:1px solid var(--line);border-radius:14px;
-  background:var(--panel-2);box-shadow:0 18px 44px rgba(0,0,0,.5);
-  opacity:0;transform:translateY(8px) scale(.985);cursor:pointer;
-  transition:opacity .32s ease,transform .32s ease,border-color .15s ease;
+/* ---------- tiktok view ---------- */
+.tt-head{justify-content:flex-end;padding-bottom:10px}
+.tt-stage{
+  position:relative;flex:1 1 auto;min-height:0;
+  display:flex;align-items:center;justify-content:center;
+  padding:2px 0 10px;
 }
-.hero-meme:hover{border-color:var(--line-soft)}
-.hero-meme.show{opacity:1;transform:none}
-.hero-meme img,.hero-meme video{display:block;width:100%;height:100%;object-fit:contain;background:#0a0a0c}
-.meme-btn{
-  position:absolute;display:grid;place-items:center;
-  width:32px;height:32px;padding:0;border:1px solid rgba(255,255,255,.16);border-radius:50%;
-  background:rgba(10,10,12,.62);color:#fff;cursor:pointer;
-  opacity:.82;transition:opacity .15s ease,background .15s ease,transform .15s ease;
-  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+.tt-phone{
+  position:relative;height:100%;aspect-ratio:9/16;max-width:100%;
+  border:1px solid var(--line-soft);border-radius:18px;overflow:hidden;
+  background:
+    radial-gradient(90% 60% at 50% 0%,#1a1a22 0%,#08080b 70%),
+    #000;
+  box-shadow:0 24px 60px rgba(0,0,0,.55);
 }
-.meme-btn:hover{opacity:1;background:rgba(10,10,12,.88)}
-.meme-btn:active{transform:scale(.94)}
-.meme-btn:focus-visible{outline:2px solid var(--accent-line);outline-offset:2px}
-.meme-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.meme-sound{top:10px;right:10px}
-.meme-next{right:10px;bottom:10px}
-.meme-sound .i-sound{display:none}
-.meme-sound.on .i-mute{display:none}
-.meme-sound.on .i-sound{display:block}
+.tt-phone video{
+  position:relative;z-index:1;display:block;width:100%;height:100%;
+  object-fit:contain;background:transparent;
+}
+.tt-ui{position:absolute;inset:0;z-index:2;pointer-events:none}
+.tt-ui > *{pointer-events:auto}
+.tt-progress{position:absolute;left:0;right:0;top:0;height:2px;background:rgba(255,255,255,.16)}
+.tt-progress span{display:block;height:100%;width:0;background:#fff;transition:width .12s linear}
+.tt-rail{
+  position:absolute;right:10px;bottom:14px;
+  display:flex;flex-direction:column;gap:8px;
+}
+.tt-btn{
+  display:grid;place-items:center;width:38px;height:38px;padding:0;
+  border:1px solid rgba(255,255,255,.18);border-radius:50%;
+  background:rgba(10,10,12,.66);color:#fff;cursor:pointer;
+  opacity:.88;transition:opacity .15s ease,background .15s ease,transform .15s ease;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+.tt-btn:hover{opacity:1;background:rgba(10,10,12,.9)}
+.tt-btn:active{transform:scale(.94)}
+.tt-btn:focus-visible{outline:2px solid var(--accent-line);outline-offset:2px}
+.tt-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tt-btn .i-sound{display:none}
+.tt-btn.on .i-mute{display:none}
+.tt-btn.on .i-sound{display:block}
+.tt-meta{
+  position:absolute;left:14px;right:62px;bottom:16px;
+  color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.8);
+}
+.tt-author{display:block;font-size:13px;font-weight:700;letter-spacing:.01em}
+.tt-title{
+  display:block;margin-top:3px;font-size:12.5px;line-height:1.35;
+  color:rgba(255,255,255,.86);max-height:3.9em;overflow:hidden;
+}
+.tt-load,.tt-error{
+  position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:12px;padding:26px;text-align:center;
+  background:rgba(5,5,7,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+}
+.tt-load[hidden],.tt-error[hidden]{display:none}
+.tt-spinner{
+  width:26px;height:26px;border-radius:50%;
+  border:2px solid rgba(255,255,255,.2);border-top-color:#fff;
+  animation:pageSpin .7s linear infinite;
+}
+.tt-load p{
+  margin:0;font-size:10.5px;font-weight:600;letter-spacing:.13em;
+  text-transform:uppercase;color:rgba(255,255,255,.72);
+}
+.tt-error p{
+  margin:0;max-width:260px;font-size:12px;line-height:1.5;color:var(--muted);
+}
+.tt-error .ghost-btn{color:#fff;border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.08)}
+.tt-hint{
+  position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:4;
+  padding:6px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.16);
+  background:rgba(10,10,12,.74);color:#fff;font-size:11px;white-space:nowrap;
+  opacity:0;transition:opacity .25s ease;pointer-events:none;
+}
+.tt-hint.show{opacity:1}
 .hero-car{
   width:136px;height:44px;display:block;
   background:var(--car-logo) center/contain no-repeat;
@@ -1107,7 +1156,6 @@ body[data-mode="ai"] #toast{bottom:86px}
   .tab{min-width:84px;max-width:130px}
   .new-tab .btn-label{display:none}
   .hero-word{font-size:31px}
-  .hero-meme{width:min(330px,80vw)}
   .view{padding-top:16px}
   .view-head h2{font-size:16px}
   .player-bar{padding:8px 8px 26px;gap:6px}
@@ -1548,6 +1596,9 @@ if(!document.body){
       <button id="navTV" class="nav-item" type="button" data-mode="tv">
         <span class="nav-label">TV</span>
       </button>
+      <button id="navTikTok" class="nav-item" type="button" data-mode="tiktok">
+        <span class="nav-label">TikTok</span>
+      </button>
       <button id="navAI" class="nav-item" type="button" data-mode="ai">
         <span class="nav-label">AI</span>
       </button>
@@ -1585,18 +1636,6 @@ if(!document.body){
           <span class="hero-car" aria-hidden="true"></span>
           <h1 class="hero-word">saleen</h1>
         </div>
-
-        <figure class="hero-meme" id="heroMeme" hidden="hidden">
-          <img id="heroMemeImg" alt="" loading="lazy" decoding="async" hidden="hidden" />
-          <video id="heroMemeVid" playsinline="playsinline" muted="muted" preload="metadata" hidden="hidden"></video>
-          <button type="button" class="meme-btn meme-sound" id="memeSound" aria-label="Unmute meme" aria-pressed="false" title="Unmute" hidden="hidden">
-            <svg xmlns="http://www.w3.org/2000/svg" class="i-mute" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" /><path d="m17 9 4 6M21 9l-4 6" /></svg>
-            <svg xmlns="http://www.w3.org/2000/svg" class="i-sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" /><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /></svg>
-          </button>
-          <button type="button" class="meme-btn meme-next" id="memeNext" aria-label="Another meme" title="Another meme">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-.8 4.3" /><path d="M20 4v7h-7" /></svg>
-          </button>
-        </figure>
 
         <p class="hero-date" id="heroDate"></p>
         <p class="hero-clock" id="heroTime">--:--</p>
@@ -1755,6 +1794,52 @@ if(!document.body){
         </div>
       </section>
 
+      <section id="tiktokView" class="view" hidden="hidden">
+        <header class="view-head tt-head">
+          <div class="head-actions">
+            <button id="ttRefresh" class="ghost-btn" type="button">New feed</button>
+          </div>
+        </header>
+
+        <div id="ttStage" class="tt-stage">
+          <div class="tt-phone" id="ttPhone">
+            <video id="ttVideo" playsinline="playsinline" preload="metadata"></video>
+
+            <div class="tt-ui">
+              <div class="tt-progress"><span id="ttBar"></span></div>
+              <div class="tt-rail">
+                <button type="button" class="tt-btn" id="ttPrev" aria-label="Previous video" title="Previous video">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5" /><path d="m6 11 6-6 6 6" /></svg>
+                </button>
+                <button type="button" class="tt-btn" id="ttSound" aria-label="Mute" aria-pressed="true" title="Mute">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="i-mute" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" /><path d="m17 9 4 6M21 9l-4 6" /></svg>
+                  <svg xmlns="http://www.w3.org/2000/svg" class="i-sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" /><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /></svg>
+                </button>
+                <button type="button" class="tt-btn" id="ttNext" aria-label="Next video" title="Next video">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14" /><path d="m6 13 6 6 6-6" /></svg>
+                </button>
+              </div>
+              <div class="tt-meta">
+                <b class="tt-author" id="ttAuthor"></b>
+                <span class="tt-title" id="ttTitle"></span>
+              </div>
+            </div>
+
+            <div class="tt-load" id="ttLoad">
+              <span class="tt-spinner" aria-hidden="true"></span>
+              <p id="ttLoadText">Loading...</p>
+            </div>
+
+            <div class="tt-error" id="ttError" hidden="hidden">
+              <p id="ttErrorText">TikTok could not load.</p>
+              <button class="ghost-btn" id="ttRetry" type="button">Try again</button>
+            </div>
+
+            <div class="tt-hint" id="ttHint"></div>
+          </div>
+        </div>
+      </section>
+
       <section id="settingsView" class="view" hidden="hidden">
         <header class="view-head">
           <div>
@@ -1874,7 +1959,7 @@ if(!document.body){
     { id: 'abyss', label: '🌑 Abyss' },
     { id: 'plain', label: '◻ Plain' }
   ];
-  var MODE_TITLES = { home: 'Home', browser: 'Home', ai: 'AI', links: 'Links', games: 'Games', movies: 'Movies', tv: 'TV', music: 'Music', settings: 'Settings' };
+  var MODE_TITLES = { home: 'Home', browser: 'Home', ai: 'AI', links: 'Links', games: 'Games', movies: 'Movies', tv: 'TV', tiktok: 'TikTok', music: 'Music', settings: 'Settings' };
   var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var DESKTOP = /[?&]desktop=1/.test(window.location.search);
   var $ = function (sel) { return document.querySelector(sel); };
@@ -1922,6 +2007,21 @@ if(!document.body){
     aiView: $('#aiView'),
     linksView: $('#linksView'),
     gamesView: $('#gamesView'),
+    tiktokView: $('#tiktokView'),
+    ttVideo: $('#ttVideo'),
+    ttAuthor: $('#ttAuthor'),
+    ttTitle: $('#ttTitle'),
+    ttSound: $('#ttSound'),
+    ttPrev: $('#ttPrev'),
+    ttNext: $('#ttNext'),
+    ttRefresh: $('#ttRefresh'),
+    ttRetry: $('#ttRetry'),
+    ttLoad: $('#ttLoad'),
+    ttLoadText: $('#ttLoadText'),
+    ttError: $('#ttError'),
+    ttErrorText: $('#ttErrorText'),
+    ttHint: $('#ttHint'),
+    ttBar: $('#ttBar'),
     moviesView: $('#moviesView'),
     mediaTitle: $('#mediaTitle'),    mediaGrid: $('#mediaGrid'),
     mediaFilters: $('#mediaFilters'),
@@ -2022,210 +2122,558 @@ if(!document.body){
     }
   }
 
-  /* ---------------- home memes ---------------- */
+  /* ---------------- tiktok ---------------- */
 
-  /* Every clip ships with the app on jsDelivr, so no third-party video host
-     (TikTok, Reddit, etc.) is contacted and domain filters never see one.
-     Each MP4 carries its own AAC track: clips start muted so they can
-     autoplay, and the speaker button turns the sound on and off. */
-  var MEME_BASE = 'https://cdn.jsdelivr.net/gh/blunts294/saleen@v20.2/memes/';
-  var MEME_CLIPS = [
-    { "file": "01.mp4", "poster": "01.jpg", "w": 416, "h": 720, "dur": 5, "title": "Gravity is at it again" },
-    { "file": "02.mp4", "poster": "02.jpg", "w": 360, "h": 640, "dur": 5, "title": "Deadlock VAs deserve a raise" },
-    { "file": "03.mp4", "poster": "03.jpg", "w": 406, "h": 720, "dur": 12, "title": "Just grab the candy!" },
-    { "file": "04.mp4", "poster": "04.jpg", "w": 406, "h": 720, "dur": 10, "title": "I'm too lazy to stir." },
-    { "file": "05.mp4", "poster": "05.jpg", "w": 406, "h": 720, "dur": 12, "title": "Bubbles bubbles bubbles" },
-    { "file": "06.mp4", "poster": "06.jpg", "w": 406, "h": 720, "dur": 15, "title": "Dog vs Cat" },
-    { "file": "07.mp4", "poster": "07.jpg", "w": 404, "h": 720, "dur": 7, "title": "Gotta have that Rizz" },
-    { "file": "08.mp4", "poster": "08.jpg", "w": 720, "h": 406, "dur": 7, "title": "Weakness identified" },
-    { "file": "09.mp4", "poster": "09.jpg", "w": 720, "h": 332, "dur": 6, "title": "Not the bees" },
-    { "file": "10.mp4", "poster": "10.jpg", "w": 720, "h": 406, "dur": 8, "title": "Don't kill meee~" },
-    { "file": "11.mp4", "poster": "11.jpg", "w": 406, "h": 720, "dur": 7, "title": "Screams in cockatoo" },
-    { "file": "12.mp4", "poster": "12.jpg", "w": 720, "h": 408, "dur": 4, "title": "Kick the Rabbid" },
-    { "file": "13.mp4", "poster": "13.jpg", "w": 406, "h": 720, "dur": 7, "title": "Launched" },
-    { "file": "14.mp4", "poster": "14.jpg", "w": 720, "h": 406, "dur": 12, "title": "Ain't no game like that game" }
+  /* TikTok clips are read from the public TikWM feed and played inside
+     Saleen. When the app is opened through the relay link, both the feed JSON
+     and any clip that will not play directly are fetched through Saleen's own
+     /proxy hop, so a school filter only ever sees the Saleen host. */
+
+  var TT_FEED = 'https://www.tikwm.com/api/feed/list?region=';
+  var TT_REGIONS = [
+    'US', 'GB', 'CA', 'AU', 'IE', 'NZ',
+    'DE', 'FR', 'NL', 'SE', 'NO', 'DK',
+    'IT', 'ES', 'PL', 'BR', 'MX', 'IN', 'JP', 'KR'
   ];
+  var TT_SEEN_KEY = 'saleen.tiktok.seen';
+  var TT_SOUND_KEY = 'saleen.tiktok.sound';
+  var TT_BLOCK = /(porn|nsfw|nude|naked|onlyfans|escort|sex tape|rape|molest|suicide|self harm|kill (your|him|her)self)/i;
 
-  var memeNextTimer = null;
-  var memeBusy = false;
-  var memeShown = '';
-  var memeDeck = [];
-  var memeSoundOn = false;
-  var memeDims = null;
-  var memeToken = 0;
-  try { memeSoundOn = localStorage.getItem('saleen.meme.sound') === 'on'; } catch (e) {}
+  var ttBound = false;
+  var ttDeck = [];
+  var ttHistory = [];
+  var ttCur = null;
+  var ttSeen = [];
+  var ttSoundOn = true;
+  var ttLoading = false;
+  var ttMoreBusy = false;
+  var ttPendingNext = false;
+  var ttRegionBag = [];
+  var ttReq = 0;
+  var ttToken = 0;
+  var ttBlob = null;
+  var ttFallbackTimer = null;
+  var ttHintTimer = null;
+  var ttNextTimer = null;
+  var ttRetryTimer = null;
+  var ttProxied = '';
 
-  function memeEls() {
-    var fig = document.getElementById('heroMeme');
-    var img = document.getElementById('heroMemeImg');
-    var vid = document.getElementById('heroMemeVid');
-    if (!fig || !img || !vid) return null;
+  try {
+    var ttSeenRaw = JSON.parse(localStorage.getItem(TT_SEEN_KEY) || '[]');
+    if (Object.prototype.toString.call(ttSeenRaw) === '[object Array]') {
+      ttSeen = ttSeenRaw.filter(function (x) { return typeof x === 'string'; }).slice(-700);
+    }
+  } catch (e) { }
+  try { ttSoundOn = localStorage.getItem(TT_SOUND_KEY) !== 'off'; } catch (e) { }
+
+  function ttDecode(s) {
+    return String(s || '')
+      .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"').replace(/&#0*39;|&#x0*27;/gi, "'")
+      .replace(/&nbsp;/g, ' ');
+  }
+
+  function ttClean(s, max) {
+    var t = ttDecode(s).replace(/\s+/g, ' ').trim();
+    if (t.length > max) t = t.slice(0, max - 1).trim() + '\u2026';
+    return t;
+  }
+
+  function ttRemember(id) {
+    if (!id) return;
+    var at = ttSeen.indexOf(id);
+    if (at >= 0) ttSeen.splice(at, 1);
+    ttSeen.push(id);
+    /* A long window means a clip does not come back for a very long time. */
+    if (ttSeen.length > 700) ttSeen = ttSeen.slice(-500);
+    try { localStorage.setItem(TT_SEEN_KEY, JSON.stringify(ttSeen)); } catch (e) { }
+  }
+
+  function ttWait(ms) {
+    return new Promise(function (resolve) { window.setTimeout(resolve, ms); });
+  }
+
+  function ttNextRegion() {
+    if (!ttRegionBag.length) {
+      ttRegionBag = TT_REGIONS.slice();
+      for (var i = ttRegionBag.length - 1; i > 0; i -= 1) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = ttRegionBag[i]; ttRegionBag[i] = ttRegionBag[j]; ttRegionBag[j] = t;
+      }
+    }
+    return ttRegionBag.pop();
+  }
+
+  function ttUpdateSound() {
+    if (!els.ttSound || !els.ttVideo) return;
+    var on = !els.ttVideo.muted;
+    els.ttSound.classList.toggle('on', on);
+    els.ttSound.setAttribute('aria-pressed', on ? 'true' : 'false');
+    els.ttSound.setAttribute('aria-label', on ? 'Mute' : 'Unmute');
+    els.ttSound.setAttribute('title', on ? 'Mute' : 'Unmute');
+  }
+
+  function ttHint(text) {
+    if (!els.ttHint) return;
+    els.ttHint.textContent = text;
+    els.ttHint.classList.add('show');
+    window.clearTimeout(ttHintTimer);
+    ttHintTimer = window.setTimeout(function () {
+      if (els.ttHint) els.ttHint.classList.remove('show');
+    }, 3200);
+  }
+
+  function ttShowLoad(text) {
+    if (els.ttLoadText) els.ttLoadText.textContent = text || 'Loading...';
+    if (els.ttLoad) els.ttLoad.hidden = false;
+    if (els.ttError) els.ttError.hidden = true;
+  }
+
+  function ttHideLoad() {
+    if (els.ttLoad) els.ttLoad.hidden = true;
+  }
+
+  function ttShowError(text) {
+    if (els.ttErrorText) els.ttErrorText.textContent = text || 'TikTok could not load.';
+    if (els.ttError) els.ttError.hidden = false;
+    if (els.ttLoad) els.ttLoad.hidden = true;
+  }
+
+  function ttSub(text) {
+    if (els.ttSub) els.ttSub.textContent = text;
+  }
+
+  function ttJson(res) {
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json().then(function (j) {
+      if (!j || j.code !== 0 || !j.data) throw new Error('feed error');
+      return j;
+    });
+  }
+
+  function ttFeedOnce(region, ms) {
+    var url = TT_FEED + region + '&count=30';
+    if (MIDDLEMAN) {
+      /* With the relay link, the feed is read through Saleen's own /proxy hop
+         only. No request is ever sent to the TikWM host directly. */
+      return fetchWithTimeout(middleUrl(url), ms || 12000, { headers: { accept: 'application/json' } }).then(ttJson);
+    }
+    return fetchWithTimeout(url, ms || 9000, { headers: { accept: 'application/json' } }).then(ttJson)
+      .catch(function () {
+        /* No relay configured: use the same public CORS hops as the rest of
+           Saleen, then give up. */
+        return firstOf([
+          function () { return fetchWithTimeout(PROXY_FAST + url, 11000, { headers: { accept: 'application/json' } }).then(ttJson); },
+          function () { return fetchWithTimeout(proxyUrl(url), 11000, { headers: { accept: 'application/json' } }).then(ttJson); }
+        ]);
+      });
+  }
+
+  function ttNormalize(raw) {
+    if (!raw || !raw.video_id || !raw.play) return null;
+    var play = String(raw.play);
+    if (!/^https:\/\//i.test(play)) return null;
+    if (!/tiktokcdn|tiktokv|byteoversea|ibytedapm|tiktok\.com/i.test(play)) return null;
+    var dur = Number(raw.duration) || 0;
+    if (dur && (dur < 3 || dur > 75)) return null;
+    var size = Number(raw.size) || 0;
+    if (size > 9 * 1024 * 1024) return null;
+    var title = ttClean(raw.title || raw.content_desc || '', 140);
+    var author = ttClean((raw.author && (raw.author.unique_id || raw.author.nickname)) || 'tiktok', 40);
+    if (TT_BLOCK.test(title) || TT_BLOCK.test(author)) return null;
+    var cover = String(raw.cover || raw.origin_cover || '');
     return {
-      fig: fig, img: img, vid: vid,
-      sound: document.getElementById('memeSound'),
-      next: document.getElementById('memeNext')
+      id: String(raw.video_id),
+      play: play,
+      cover: /^https:\/\//i.test(cover) ? cover : '',
+      dur: dur,
+      title: title,
+      author: author
     };
   }
 
-  function sizeMemeCard(w, h) {
-    var n = memeEls();
-    if (!n || !w || !h) return;
-    memeDims = { w: w, h: h };
-    var maxW = Math.min(600, window.innerWidth * 0.8);
-    var maxH = window.innerHeight * 0.48;
-    var scale = Math.min(maxW / w, maxH / h);
-    n.fig.style.width = Math.max(140, Math.round(w * scale)) + 'px';
-    n.fig.style.height = Math.max(90, Math.round(h * scale)) + 'px';
+  function ttBuildDeck(items, limit) {
+    var seen = {};
+    var all = [];
+    items.forEach(function (raw) {
+      var clip = ttNormalize(raw);
+      if (!clip || seen[clip.id]) return;
+      seen[clip.id] = 1;
+      all.push(clip);
+    });
+    var unseen = all.filter(function (c) { return ttSeen.indexOf(c.id) < 0; });
+    /* If the whole pool has been watched, only forget the oldest half, so a
+       clip stays away for as long as possible instead of looping a small set. */
+    if (!unseen.length && ttSeen.length > 60) {
+      ttSeen = ttSeen.slice(-Math.floor(ttSeen.length / 2));
+      try { localStorage.setItem(TT_SEEN_KEY, JSON.stringify(ttSeen)); } catch (e) { }
+      unseen = all.filter(function (c) { return ttSeen.indexOf(c.id) < 0; });
+    }
+    if (!unseen.length) unseen = all.slice();
+    for (var i = unseen.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = unseen[i]; unseen[i] = unseen[j]; unseen[j] = t;
+    }
+    return unseen.slice(0, limit || 30);
   }
 
-  function showMemeCard() {
-    var n = memeEls();
-    if (!n) return;
-    n.fig.hidden = false;
-    window.requestAnimationFrame(function () { n.fig.classList.add('show'); });
+  function ttFetchBatch(count) {
+    var picks = [];
+    var n = Math.max(1, count || 2);
+    for (var p = 0; p < n; p += 1) picks.push(ttNextRegion());
+    var all = [];
+
+    function step(i) {
+      if (i >= picks.length) {
+        if (!all.length) return Promise.reject(new Error('feed empty'));
+        return Promise.resolve(all);
+      }
+      return ttFeedOnce(picks[i]).then(function (j) {
+        var out = [];
+        var d = j.data;
+        if (d && !Array.isArray(d) && typeof d === 'object') {
+          Object.keys(d).forEach(function (k) { if (d[k]) out.push(d[k]); });
+        } else if (Array.isArray(d)) {
+          out = d;
+        }
+        all = all.concat(out);
+        if (all.length >= 42) return all;
+        /* One region at a time, with a small gap: the feed rate-limits bursts. */
+        return ttWait(450).then(function () { return step(i + 1); });
+      }).catch(function () {
+        return ttWait(900).then(function () { return step(i + 1); });
+      });
+    }
+
+    return step(0);
   }
 
-  function updateMemeSound(n) {
-    if (!n || !n.sound) return;
-    var on = !n.vid.muted;
-    n.sound.classList.toggle('on', on);
-    n.sound.setAttribute('aria-pressed', on ? 'true' : 'false');
-    n.sound.setAttribute('aria-label', on ? 'Mute meme' : 'Unmute meme');
-    n.sound.setAttribute('title', on ? 'Mute' : 'Unmute');
+  function ttRefresh(force) {
+    if (!els.ttVideo) return;
+    if (ttLoading && !force) return;
+    window.clearTimeout(ttNextTimer);
+    window.clearTimeout(ttRetryTimer);
+    window.clearTimeout(ttFallbackTimer);
+    ttReq += 1;
+    var req = ttReq;
+    ttLoading = true;
+    ttPendingNext = false;
+    ttDeck = [];
+    ttHistory = [];
+    ttProxied = '';
+    ttSub('Through Saleen \u00b7 endless feed');
+    ttShowLoad('Loading...');
+    ttStopMedia(true);
+    ttCur = null;
+    ttFetchBatch(2).then(function (items) {
+      if (req !== ttReq || mode !== 'tiktok') return;
+      ttLoading = false;
+      ttDeck = ttBuildDeck(items, 34);
+      if (!ttDeck.length) {
+        ttSub('Nothing playable right now');
+        ttShowError('No TikTok clips came back. Try a new feed.');
+        return;
+      }
+      ttSub(ttDeck.length + ' clips queued \u00b7 endless through Saleen');
+      ttPendingNext = false;
+      ttNext(true);
+    }).catch(function () {
+      if (req !== ttReq || mode !== 'tiktok') return;
+      ttLoading = false;
+      ttSub('Feed unavailable');
+      ttShowError('The TikTok feed could not be reached. Check the relay, then try again.');
+    });
   }
 
-  function playVideoEl(n) {
-    if (!n) return;
-    n.vid.muted = !memeSoundOn;
-    updateMemeSound(n);
+  /* Keep the queue full without interrupting the clip that is playing. */
+  function ttPrefetch() {
+    if (ttLoading || ttMoreBusy) return;
+    if (ttDeck.length >= 4) return;
+    var req = ttReq;
+    ttMoreBusy = true;
+    ttFetchBatch(2).then(function (items) {
+      ttMoreBusy = false;
+      if (req !== ttReq || mode !== 'tiktok') return;
+      var clips = ttBuildDeck(items, 40);
+      var have = {};
+      ttDeck.forEach(function (c) { have[c.id] = 1; });
+      var added = 0;
+      clips.forEach(function (c) {
+        if (have[c.id]) return;
+        have[c.id] = 1;
+        ttDeck.push(c);
+        added += 1;
+      });
+      if (added) ttSub((ttDeck.length + (ttCur ? 1 : 0)) + ' clips left \u00b7 endless through Saleen');
+      if (ttPendingNext && ttDeck.length) {
+        ttPendingNext = false;
+        ttNext(true);
+      }
+    }).catch(function () {
+      ttMoreBusy = false;
+      if (req !== ttReq || mode !== 'tiktok') return;
+      if (ttPendingNext && !ttDeck.length) {
+        ttPendingNext = false;
+        ttShowError('Could not load more TikToks. Try again.');
+      }
+    });
+  }
+
+  function ttStopMedia(keepCurrent) {
+    window.clearTimeout(ttFallbackTimer);
+    window.clearTimeout(ttNextTimer);
+    ttFallbackTimer = null;
+    ttNextTimer = null;
+    ttToken += 1;
+    if (els.ttVideo) {
+      try { els.ttVideo.pause(); } catch (e) { }
+      els.ttVideo.removeAttribute('src');
+      els.ttVideo.removeAttribute('poster');
+      try { els.ttVideo.load(); } catch (e) { }
+    }
+    if (ttBlob) {
+      try { URL.revokeObjectURL(ttBlob); } catch (e) { }
+      ttBlob = null;
+    }
+    if (!keepCurrent) ttCur = null;
+  }
+
+  function ttPlayWithFallback(token) {
+    var v = els.ttVideo;
+    if (!v) return;
     var p = null;
-    try { p = n.vid.play(); } catch (e) {}
+    try { p = v.play(); } catch (e) { }
     if (p && p.catch) {
       p.catch(function () {
-        /* A browser can refuse unmuted autoplay; keep the clip running
-           silently and let the speaker button bring the sound back. */
-        n.vid.muted = true;
-        updateMemeSound(n);
-        try { n.vid.play().catch(function () {}); } catch (e) {}
+        /* Unmuted autoplay can be refused after the async feed fetch. Keep
+           the clip moving silently and let the speaker button restore it. */
+        if (token !== ttToken) return;
+        v.muted = true;
+        ttUpdateSound();
+        ttHint('Tap the speaker for sound');
+        try { v.play().catch(function () { }); } catch (e) { }
       });
     }
   }
 
-  function stopMemeMedia() {
-    memeToken += 1;
-    window.clearTimeout(memeNextTimer);
-    memeNextTimer = null;
-    var n = memeEls();
-    if (!n) return;
-    n.vid.onended = null;
-    n.vid.onerror = null;
-    try { n.vid.pause(); } catch (e) {}
-    n.vid.removeAttribute('src');
-    n.vid.removeAttribute('poster');
-    try { n.vid.load(); } catch (e) {}
-    n.vid.hidden = true;
-    if (n.sound) n.sound.hidden = true;
-  }
+  function ttSetClip(clip) {
+    if (!clip || !els.ttVideo) return;
+    ttStopMedia(true);
+    var token = ttToken;
+    ttCur = clip;
+    ttProxied = '';
+    ttRemember(clip.id);
+    els.ttVideo.muted = !ttSoundOn;
+    if (els.ttAuthor) els.ttAuthor.textContent = '@' + (clip.author || 'tiktok');
+    if (els.ttTitle) els.ttTitle.textContent = clip.title || '';
+    if (els.ttBar) els.ttBar.style.width = '0%';
+    ttUpdateSound();
+    ttShowLoad('Loading...');
+    ttSub((ttDeck.length ? ttDeck.length + ' clips left' : 'Last clip') + ' \u00b7 through Saleen');
 
-  function shuffleDeck() {
-    memeDeck = MEME_CLIPS.map(function (c, i) { return i; });
-    for (var i = memeDeck.length - 1; i > 0; i -= 1) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var t = memeDeck[i]; memeDeck[i] = memeDeck[j]; memeDeck[j] = t;
+    if (MIDDLEMAN) {
+      /* With the relay link, the clip itself is pulled through Saleen too:
+         the browser never requests a TikTok CDN host, so a domain filter only
+         sees the relay. The poster uses the same hop. */
+      if (clip.cover) els.ttVideo.poster = middleUrl(clip.cover);
+      ttProxyClip(clip);
+      return;
     }
-    /* Never open a fresh pass with the clip that just played. */
-    if (memeDeck.length > 1 && MEME_CLIPS[memeDeck[memeDeck.length - 1]].file === memeShown) {
-      memeDeck.unshift(memeDeck.pop());
-    }
+
+    els.ttVideo.poster = clip.cover || '';
+    els.ttVideo.src = clip.play;
+    ttPlayWithFallback(token);
+    /* A blocked CDN can hang instead of firing `error`; after a few seconds
+       pull the same clip through Saleen's own proxy. */
+    ttFallbackTimer = window.setTimeout(function () {
+      if (token === ttToken && ttCur === clip && !ttProxied) ttProxyClip(clip);
+    }, 6500);
   }
 
-  function nextClip() {
-    if (!memeDeck.length) shuffleDeck();
-    return MEME_CLIPS[memeDeck.pop()] || MEME_CLIPS[0];
+  function ttProxyClip(clip) {
+    if (!clip || ttProxied === clip.id) return;
+    ttProxied = clip.id;
+    var token = ttToken;
+    ttShowLoad('Loading...');
+    ttVideoThroughSaleen(clip.play).then(function (buf) {
+      if (token !== ttToken || ttCur !== clip || mode !== 'tiktok') return;
+      if (ttBlob) { try { URL.revokeObjectURL(ttBlob); } catch (e) { } }
+      ttBlob = URL.createObjectURL(new Blob([buf], { type: 'video/mp4' }));
+      els.ttVideo.src = ttBlob;
+      try { els.ttVideo.load(); } catch (e) { }
+      ttPlayWithFallback(token);
+    }).catch(function () {
+      if (token !== ttToken || ttCur !== clip) return;
+      ttShowError('This clip would not load. Skipping\u2026');
+      ttRetryTimer = window.setTimeout(function () {
+        if (token === ttToken) ttNext();
+      }, 2200);
+    });
   }
 
-  function advanceMeme(delay) {
-    window.clearTimeout(memeNextTimer);
-    memeNextTimer = window.setTimeout(function () {
-      if (document.hidden) return;
-      if (document.body.dataset.mode !== 'home') return;
-      rotateMeme();
-    }, Math.max(0, delay || 0));
-  }
-
-  function paintClip(clip) {
-    var n = memeEls();
-    if (!n) return;
-    stopMemeMedia();
-    var token = memeToken;
-
-    memeShown = clip.file;
-    n.img.hidden = true;
-    n.img.removeAttribute('src');
-    n.vid.hidden = false;
-    if (n.sound) n.sound.hidden = false;
-    n.fig.title = clip.title + ' — click to pause';
-    sizeMemeCard(clip.w, clip.h);
-    n.vid.poster = MEME_BASE + clip.poster;
-    n.vid.src = MEME_BASE + clip.file;
-    showMemeCard();
-
-    n.vid.onended = function () {
-      if (token === memeToken) advanceMeme(700);
-    };
-    n.vid.onerror = function () {
-      if (token === memeToken) advanceMeme(400);
-    };
-    /* Safety net for a clip that stalls before `ended` fires. */
-    advanceMeme((clip.dur || 20) * 1000 + 4000);
-    playVideoEl(n);
-  }
-
-  function rotateMeme() {
-    if (memeBusy) return;
-    memeBusy = true;
-    paintClip(nextClip());
-    memeBusy = false;
-  }
-
-  function startMemeCycle() {
-    var slot = memeEls();
-    if (!slot) return;
-    if (!slot.fig.__memeTap) {
-      slot.fig.__memeTap = true;
-      slot.fig.addEventListener('click', function () {
-        var n = memeEls();
-        if (!n) return;
-        if (n.vid.paused) playVideoEl(n);
-        else n.vid.pause();
-      });
-      if (slot.sound) {
-        slot.sound.addEventListener('click', function (ev) {
-          ev.stopPropagation();
-          var n = memeEls();
-          if (!n) return;
-          n.vid.muted = !n.vid.muted;
-          memeSoundOn = !n.vid.muted;
-          try { localStorage.setItem('saleen.meme.sound', memeSoundOn ? 'on' : 'off'); } catch (e) {}
-          if (!n.vid.muted && n.vid.paused) playVideoEl(n);
-          updateMemeSound(n);
+  function ttVideoThroughSaleen(url) {
+    var chain = [];
+    if (MIDDLEMAN) {
+      chain.push(function () {
+        return withTimeout(fetch(middleUrl(url)), 25000).then(function (res) {
+          if (!res.ok) throw new Error('proxy HTTP ' + res.status);
+          return res.arrayBuffer();
         });
-      }
-      if (slot.next) {
-        slot.next.addEventListener('click', function (ev) {
-          ev.stopPropagation();
-          rotateMeme();
-        });
-      }
-      window.addEventListener('resize', function () {
-        if (memeDims && document.body.dataset.mode === 'home') sizeMemeCard(memeDims.w, memeDims.h);
       });
     }
-    rotateMeme();
+    chain.push(function () {
+      return withTimeout(bootWisp().then(function (lc) {
+        return lc.fetch(url, {
+          headers: {
+            'user-agent': navigator.userAgent,
+            referer: 'https://www.tiktok.com/',
+            accept: 'video/mp4,video/*;q=0.9,*/*;q=0.8'
+          }
+        });
+      }), 22000).then(function (res) {
+        if (!res.ok) throw new Error('relay HTTP ' + res.status);
+        return res.arrayBuffer();
+      });
+    });
+    chain.push(function () {
+      return withTimeout(fetch(url), 18000).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.arrayBuffer();
+      });
+    });
+    var p = Promise.reject(new Error('no transport'));
+    chain.forEach(function (fn) { p = p.catch(fn); });
+    return p;
   }
 
-  function stopMemeCycle() {
-    stopMemeMedia();
+  function ttNext(fromRefresh) {
+    if (!els.ttVideo) return;
+    window.clearTimeout(ttNextTimer);
+    window.clearTimeout(ttRetryTimer);
+    if (ttCur && !fromRefresh) {
+      ttHistory.push(ttCur);
+      if (ttHistory.length > 30) ttHistory.shift();
+    }
+    if (!ttDeck.length) {
+      /* The queue ran dry: keep the current clip on screen and pull another
+         batch instead of starting over. */
+      if (ttLoading) return;
+      if (ttMoreBusy) { ttPendingNext = true; return; }
+      ttPendingNext = true;
+      ttSub('Loading more TikToks \u00b7 endless through Saleen');
+      ttPrefetch();
+      return;
+    }
+    var clip = ttDeck.pop();
+    if (ttCur && clip && clip.id === ttCur.id && ttDeck.length) clip = ttDeck.pop();
+    if (!clip) {
+      ttPendingNext = true;
+      ttPrefetch();
+      return;
+    }
+    ttSetClip(clip);
+    if (ttDeck.length < 6) ttPrefetch();
+  }
+
+  function ttPrev() {
+    if (!els.ttVideo || !ttHistory.length) { ttHint('No earlier clip'); return; }
+    ttSetClip(ttHistory.pop());
+    ttHint('Previous clip');
+  }
+
+  function ttToggle() {
+    if (!els.ttVideo || !ttCur) return;
+    if (els.ttVideo.paused) {
+      els.ttVideo.muted = !ttSoundOn;
+      ttUpdateSound();
+      ttPlayWithFallback(ttToken);
+    } else {
+      try { els.ttVideo.pause(); } catch (e) { }
+    }
+  }
+
+  function ttBind() {
+    if (ttBound) return;
+    ttBound = true;
+    if (els.ttVideo) {
+      els.ttVideo.addEventListener('loadeddata', function () {
+        ttHideLoad();
+        if (els.ttError) els.ttError.hidden = true;
+        if (ttFallbackTimer) { window.clearTimeout(ttFallbackTimer); ttFallbackTimer = null; }
+      });
+      els.ttVideo.addEventListener('playing', function () {
+        ttHideLoad();
+        if (els.ttError) els.ttError.hidden = true;
+      });
+      els.ttVideo.addEventListener('error', function () {
+        if (!ttCur || !els.ttVideo) return;
+        if (ttBlob && els.ttVideo.src.indexOf('blob:') === 0) {
+          ttShowError('This clip would not play. Skipping\u2026');
+          ttRetryTimer = window.setTimeout(function () { ttNext(); }, 2200);
+          return;
+        }
+        ttProxyClip(ttCur);
+      });
+      els.ttVideo.addEventListener('ended', function () {
+        if (!ttCur) return;
+        ttNextTimer = window.setTimeout(function () { ttNext(); }, 350);
+      });
+      els.ttVideo.addEventListener('timeupdate', function () {
+        if (!els.ttBar || !els.ttVideo || !els.ttVideo.duration) return;
+        var pct = (els.ttVideo.currentTime / els.ttVideo.duration) * 100;
+        els.ttBar.style.width = Math.max(0, Math.min(100, pct)).toFixed(2) + '%';
+      });
+      els.ttVideo.addEventListener('click', ttToggle);
+    }
+    if (els.ttSound) {
+      els.ttSound.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        if (!els.ttVideo) return;
+        els.ttVideo.muted = !els.ttVideo.muted;
+        ttSoundOn = !els.ttVideo.muted;
+        try { localStorage.setItem(TT_SOUND_KEY, ttSoundOn ? 'on' : 'off'); } catch (e) { }
+        if (!els.ttVideo.muted && els.ttVideo.paused) ttPlayWithFallback(ttToken);
+        ttUpdateSound();
+      });
+    }
+    if (els.ttNext) els.ttNext.addEventListener('click', function (ev) { ev.stopPropagation(); ttNext(); });
+    if (els.ttPrev) els.ttPrev.addEventListener('click', function (ev) { ev.stopPropagation(); ttPrev(); });
+    if (els.ttRefresh) els.ttRefresh.addEventListener('click', function () { ttRefresh(true); });
+    if (els.ttRetry) els.ttRetry.addEventListener('click', function () { ttRefresh(true); });
+    document.addEventListener('keydown', function (e) {
+      if (mode !== 'tiktok') return;
+      var tag = e.target && e.target.tagName ? String(e.target.tagName).toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); ttNext(); }
+      else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); ttPrev(); }
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (!els.ttVideo) return;
+      if (document.hidden) {
+        try { els.ttVideo.pause(); } catch (e) { }
+      } else if (mode === 'tiktok' && ttCur && els.ttVideo.paused) {
+        ttPlayWithFallback(ttToken);
+      }
+    });
+  }
+
+  function ttEnter() {
+    ttBind();
+    if (!ttCur && !ttLoading) ttRefresh();
+  }
+
+  function ttStop() {
+    if (ttCur || ttLoading) {
+      ttReq += 1;
+      ttLoading = false;
+      ttDeck = [];
+      ttHistory = [];
+      ttCur = null;
+      ttProxied = '';
+      window.clearTimeout(ttRetryTimer);
+      window.clearTimeout(ttNextTimer);
+      ttStopMedia(false);
+    }
   }
 
   /* ---------------- typewriter ---------------- */
@@ -2514,7 +2962,7 @@ if(!document.body){
   var wipeFade = null;
   var wipeNext = null;
 
-  var MODE_FLOW = { home: 0, browser: 0, games: 1, links: 1, movies: 2, tv: 3, ai: 4, settings: 5 };
+  var MODE_FLOW = { home: 0, browser: 0, games: 1, links: 1, movies: 2, tv: 3, tiktok: 4, ai: 5, settings: 6 };
 
   function flowDir(from, to) {
     var a = MODE_FLOW[from];
@@ -3986,6 +4434,7 @@ if(!document.body){
     els.aiView.hidden = mode !== 'ai';
     els.linksView.hidden = mode !== 'links';
     els.gamesView.hidden = mode !== 'games';
+    els.tiktokView.hidden = mode !== 'tiktok';
     if (els.settingsView) els.settingsView.hidden = mode !== 'settings';
     var isMedia = mode === 'movies' || mode === 'tv' || mode === 'music';
     els.moviesView.hidden = !isMedia;
@@ -4000,6 +4449,7 @@ if(!document.body){
     else if (mode === 'ai') activeViewEl = els.aiView;
     else if (mode === 'links') activeViewEl = els.linksView;
     else if (mode === 'games') activeViewEl = els.gamesView;
+    else if (mode === 'tiktok') activeViewEl = els.tiktokView;
     else if (isMedia) activeViewEl = els.moviesView;
     else if (mode === 'settings') activeViewEl = els.settingsView;
 
@@ -4026,8 +4476,8 @@ if(!document.body){
       els.reload.disabled = !(t.mode === 'web' && t.url);
     }
 
-    if (mode === 'home') startMemeCycle();
-    else stopMemeCycle();
+    if (mode === 'tiktok') ttEnter();
+    else ttStop();
 
     updateTitle();
   }
@@ -4046,7 +4496,7 @@ if(!document.body){
   }
 
   function setMode(next) {
-    if (['home', 'ai', 'links', 'games', 'movies', 'tv', 'music', 'settings', 'browser'].indexOf(next) < 0) next = 'home';
+    if (['home', 'ai', 'links', 'games', 'movies', 'tv', 'tiktok', 'music', 'settings', 'browser'].indexOf(next) < 0) next = 'home';
     var changed = next !== mode;
     var prevMode = mode;
     /* Leaving the player stops the stream instead of letting it keep pulling
@@ -6733,7 +7183,7 @@ if(!document.body){
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = window.setTimeout(function () { if (ctrl) ctrl.abort(); }, 7000);
     var t0 = window.performance && performance.now ? performance.now() : Date.now();
-    fetch('https://cdn.jsdelivr.net/gh/blunts294/saleen@v20.2/saleen.svg', {
+    fetch('https://cdn.jsdelivr.net/gh/blunts294/saleen@v20.3/saleen.svg', {
       method: 'HEAD', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined
     }).then(function (r) {
       window.clearTimeout(timer);
