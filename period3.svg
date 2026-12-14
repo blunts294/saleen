@@ -6,7 +6,7 @@
 <style>
 
 /* ============================================================
-   Saleen — interface
+   Saleen â€” interface
    A restrained dark workspace: flat surfaces, hairline borders,
    one violet accent. No glow, no floating gradient blobs.
    ============================================================ */
@@ -211,7 +211,7 @@ button{cursor:pointer}
   margin:0 0 22px;
 }
 /* ---------- tiktok view ---------- */
-.tt-head{justify-content:flex-end;padding-bottom:10px}
+.view-head.tt-head{justify-content:flex-end;padding-bottom:10px}
 .tt-stage{
   position:relative;flex:1 1 auto;min-height:0;
   display:flex;align-items:center;justify-content:center;
@@ -251,6 +251,12 @@ button{cursor:pointer}
 .tt-btn .i-sound{display:none}
 .tt-btn.on .i-mute{display:none}
 .tt-btn.on .i-sound{display:block}
+.tt-like{color:#fff}
+.tt-like svg{fill:none}
+.tt-like.on{color:#ff5c7c;border-color:rgba(255,92,124,.55);background:rgba(30,10,16,.72)}
+.tt-like.on svg{fill:#ff5c7c;stroke:#ff5c7c}
+@keyframes ttLikePop{0%{transform:scale(1)}45%{transform:scale(1.28)}100%{transform:scale(1)}}
+.tt-like.pop{animation:ttLikePop .32s ease}
 .tt-meta{
   position:absolute;left:14px;right:62px;bottom:16px;
   color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.8);
@@ -1273,7 +1279,7 @@ body[data-mode="ai"] #toast{bottom:86px}
 .sp-quality{margin-top:4px;border-top:1px solid rgba(255,255,255,.08)}
 
 /* ============================================================
-   v20 — settings, themes, star field, home search, swish
+   v20 â€” settings, themes, star field, home search, swish
    ============================================================ */
 
 body[data-theme="christmas"]{
@@ -1580,7 +1586,7 @@ if(!document.body){
 
     <div class="rail-clock" aria-label="Current time">
       <span id="railTime">--:--</span>
-      <span id="railDate">—</span>
+      <span id="railDate">â€”</span>
     </div>
 
     <nav class="rail-nav" aria-label="Sections">
@@ -1607,7 +1613,7 @@ if(!document.body){
       </button>
     </nav>
 
-    <span id="railPing" class="rail-ping" title="Relay latency">—</span>
+    <span id="railPing" class="rail-ping" title="Relay latency">â€”</span>
     <div class="rail-spacer"></div>
   </aside>
 
@@ -1621,9 +1627,9 @@ if(!document.body){
 
   <main id="main">
     <div id="chrome">
-      <button id="backBtn" class="chrome-btn" type="button" title="Back" aria-label="Back">←</button>
-      <button id="fwdBtn" class="chrome-btn" type="button" title="Forward" aria-label="Forward">→</button>
-      <button id="reloadBtn" class="chrome-btn" type="button" title="Reload" aria-label="Reload">↻</button>
+      <button id="backBtn" class="chrome-btn" type="button" title="Back" aria-label="Back">â†</button>
+      <button id="fwdBtn" class="chrome-btn" type="button" title="Forward" aria-label="Forward">â†’</button>
+      <button id="reloadBtn" class="chrome-btn" type="button" title="Reload" aria-label="Reload">â†»</button>
       <form id="omniForm" autocomplete="off">
         <input id="omni" type="text" placeholder="Search the web or open anything" aria-label="Address and search" spellcheck="false" />
       </form>
@@ -1657,7 +1663,7 @@ if(!document.body){
 
       <div id="webWrap" hidden="hidden">
         <div id="webBanner">
-          <p id="webNote">Loading…</p>
+          <p id="webNote">Loadingâ€¦</p>
         </div>
         <div id="searchPane" hidden="hidden">
           <div id="searchList" class="search-list"></div>
@@ -1665,7 +1671,7 @@ if(!document.body){
         <iframe id="webFrame" title="Web page" referrerpolicy="no-referrer" sandbox="allow-scripts allow-forms allow-popups"></iframe>
         <div id="pageLoading" hidden="hidden">
           <span class="page-spinner" aria-hidden="true"></span>
-          <span id="pageLoadingText">Opening through Saleen…</span>
+          <span id="pageLoadingText">Opening through Saleenâ€¦</span>
         </div>
       </div>
 
@@ -1699,7 +1705,7 @@ if(!document.body){
           <div id="aiShotBar" class="ai-shotbar" hidden="hidden">
             <img id="aiShotImg" alt="Screen capture" />
             <div class="ai-shot-meta"><b>Screen attached</b><span id="aiShotText">Saleen will read the text on it.</span></div>
-            <button id="aiShotRemove" class="ai-shot-x" type="button" title="Remove screen">✕</button>
+            <button id="aiShotRemove" class="ai-shot-x" type="button" title="Remove screen">âœ•</button>
           </div>
 
           <form id="aiForm" class="ai-compose" autocomplete="off">
@@ -1808,6 +1814,9 @@ if(!document.body){
             <div class="tt-ui">
               <div class="tt-progress"><span id="ttBar"></span></div>
               <div class="tt-rail">
+                <button type="button" class="tt-btn tt-like" id="ttLike" aria-label="Like video" aria-pressed="false" title="Like video">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.7-4.6-9.3-9.4C1.5 7 4 4 7.4 4c2 0 3.5 1 4.6 2.5C13.1 5 14.6 4 16.6 4c3.4 0 5.9 3 4.7 6.9-1.6 4.8-9.3 9.4-9.3 9.4Z" /></svg>
+                </button>
                 <button type="button" class="tt-btn" id="ttPrev" aria-label="Previous video" title="Previous video">
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5" /><path d="m6 11 6-6 6 6" /></svg>
                 </button>
@@ -1882,12 +1891,12 @@ if(!document.body){
 
             <button id="setForce" class="settings-action" type="button">
               <span>Force Update<small>Clear cached game pages and streams, then reload</small></span>
-              <span class="chev">›</span>
+              <span class="chev">â€º</span>
             </button>
 
             <button id="setClear" class="settings-action" type="button">
               <span>Clear Data<small>Remove saved settings, links and cached files</small></span>
-              <span class="chev">›</span>
+              <span class="chev">â€º</span>
             </button>
           </section>
         </div>
@@ -1954,10 +1963,10 @@ if(!document.body){
   })();
   var SEARCH_URL = 'saleen://search?q=';
   var WALLS = [
-    { id: 'ocean', label: '🌊 Ocean' },
-    { id: 'reef', label: '🐠 Reef' },
-    { id: 'abyss', label: '🌑 Abyss' },
-    { id: 'plain', label: '◻ Plain' }
+    { id: 'ocean', label: 'ðŸŒŠ Ocean' },
+    { id: 'reef', label: 'ðŸ  Reef' },
+    { id: 'abyss', label: 'ðŸŒ‘ Abyss' },
+    { id: 'plain', label: 'â—» Plain' }
   ];
   var MODE_TITLES = { home: 'Home', browser: 'Home', ai: 'AI', links: 'Links', games: 'Games', movies: 'Movies', tv: 'TV', tiktok: 'TikTok', music: 'Music', settings: 'Settings' };
   var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2012,6 +2021,7 @@ if(!document.body){
     ttAuthor: $('#ttAuthor'),
     ttTitle: $('#ttTitle'),
     ttSound: $('#ttSound'),
+    ttLike: $('#ttLike'),
     ttPrev: $('#ttPrev'),
     ttNext: $('#ttNext'),
     ttRefresh: $('#ttRefresh'),
@@ -2137,6 +2147,7 @@ if(!document.body){
   ];
   var TT_SEEN_KEY = 'saleen.tiktok.seen';
   var TT_SOUND_KEY = 'saleen.tiktok.sound';
+  var TT_LIKE_KEY = 'saleen.tiktok.liked';
   var TT_BLOCK = /(porn|nsfw|nude|naked|onlyfans|escort|sex tape|rape|molest|suicide|self harm|kill (your|him|her)self)/i;
 
   var ttBound = false;
@@ -2157,11 +2168,20 @@ if(!document.body){
   var ttNextTimer = null;
   var ttRetryTimer = null;
   var ttProxied = '';
+  var ttLiked = [];
+  var ttWheelAcc = 0;
+  var ttWheelAt = 0;
 
   try {
     var ttSeenRaw = JSON.parse(localStorage.getItem(TT_SEEN_KEY) || '[]');
     if (Object.prototype.toString.call(ttSeenRaw) === '[object Array]') {
       ttSeen = ttSeenRaw.filter(function (x) { return typeof x === 'string'; }).slice(-700);
+    }
+  } catch (e) { }
+  try {
+    var ttLikedRaw = JSON.parse(localStorage.getItem(TT_LIKE_KEY) || '[]');
+    if (Object.prototype.toString.call(ttLikedRaw) === '[object Array]') {
+      ttLiked = ttLikedRaw.filter(function (x) { return typeof x === 'string'; }).slice(-400);
     }
   } catch (e) { }
   try { ttSoundOn = localStorage.getItem(TT_SOUND_KEY) !== 'off'; } catch (e) { }
@@ -2211,6 +2231,43 @@ if(!document.body){
     els.ttSound.setAttribute('aria-pressed', on ? 'true' : 'false');
     els.ttSound.setAttribute('aria-label', on ? 'Mute' : 'Unmute');
     els.ttSound.setAttribute('title', on ? 'Mute' : 'Unmute');
+  }
+
+  function ttIsLiked(id) {
+    return !!id && ttLiked.indexOf(id) >= 0;
+  }
+
+  function ttUpdateLike() {
+    if (!els.ttLike) return;
+    var on = ttIsLiked(ttCur && ttCur.id);
+    els.ttLike.classList.toggle('on', on);
+    els.ttLike.setAttribute('aria-pressed', on ? 'true' : 'false');
+    els.ttLike.setAttribute('aria-label', on ? 'Unlike video' : 'Like video');
+    els.ttLike.setAttribute('title', on ? 'Unlike video' : 'Like video');
+  }
+
+  function ttToggleLike() {
+    if (!ttCur) return;
+    var id = ttCur.id;
+    var at = ttLiked.indexOf(id);
+    if (at >= 0) {
+      ttLiked.splice(at, 1);
+      ttHint('Removed from liked videos');
+    } else {
+      ttLiked.push(id);
+      if (ttLiked.length > 400) ttLiked = ttLiked.slice(-300);
+      ttHint('Liked \u00b7 saved on this device');
+    }
+    try { localStorage.setItem(TT_LIKE_KEY, JSON.stringify(ttLiked)); } catch (e) { }
+    ttUpdateLike();
+    if (els.ttLike) {
+      els.ttLike.classList.remove('pop');
+      void els.ttLike.offsetWidth;
+      els.ttLike.classList.add('pop');
+      window.setTimeout(function () {
+        if (els.ttLike) els.ttLike.classList.remove('pop');
+      }, 360);
+    }
   }
 
   function ttHint(text) {
@@ -2468,6 +2525,7 @@ if(!document.body){
     if (els.ttTitle) els.ttTitle.textContent = clip.title || '';
     if (els.ttBar) els.ttBar.style.width = '0%';
     ttUpdateSound();
+    ttUpdateLike();
     ttShowLoad('Loading...');
     ttSub((ttDeck.length ? ttDeck.length + ' clips left' : 'Last clip') + ' \u00b7 through Saleen');
 
@@ -2615,8 +2673,10 @@ if(!document.body){
         ttProxyClip(ttCur);
       });
       els.ttVideo.addEventListener('ended', function () {
+        /* No auto-scroll: the clip holds its last frame until the viewer
+           scrolls, swipes or presses next. */
         if (!ttCur) return;
-        ttNextTimer = window.setTimeout(function () { ttNext(); }, 350);
+        ttHint('Scroll for the next video');
       });
       els.ttVideo.addEventListener('timeupdate', function () {
         if (!els.ttBar || !els.ttVideo || !els.ttVideo.duration) return;
@@ -2636,10 +2696,33 @@ if(!document.body){
         ttUpdateSound();
       });
     }
+    if (els.ttLike) {
+      els.ttLike.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        ttToggleLike();
+      });
+    }
     if (els.ttNext) els.ttNext.addEventListener('click', function (ev) { ev.stopPropagation(); ttNext(); });
     if (els.ttPrev) els.ttPrev.addEventListener('click', function (ev) { ev.stopPropagation(); ttPrev(); });
     if (els.ttRefresh) els.ttRefresh.addEventListener('click', function () { ttRefresh(true); });
     if (els.ttRetry) els.ttRetry.addEventListener('click', function () { ttRefresh(true); });
+    if (els.tiktokView) {
+      /* One scroll gesture moves exactly one clip. Anything smaller (a normal
+         trackpad drift) is ignored so the feed cannot run away. */
+      els.tiktokView.addEventListener('wheel', function (ev) {
+        if (mode !== 'tiktok') return;
+        ev.preventDefault();
+        if (!ev.deltaY) return;
+        ttWheelAcc += ev.deltaY;
+        var now = Date.now();
+        if (now - ttWheelAt < 1000) return;
+        if (Math.abs(ttWheelAcc) < 34) return;
+        var dir = ttWheelAcc > 0 ? 1 : -1;
+        ttWheelAcc = 0;
+        ttWheelAt = now;
+        if (dir > 0) ttNext(); else ttPrev();
+      }, { passive: false });
+    }
     document.addEventListener('keydown', function (e) {
       if (mode !== 'tiktok') return;
       var tag = e.target && e.target.tagName ? String(e.target.tagName).toLowerCase() : '';
@@ -2659,6 +2742,8 @@ if(!document.body){
 
   function ttEnter() {
     ttBind();
+    ttWheelAcc = 0;
+    ttWheelAt = 0;
     if (!ttCur && !ttLoading) ttRefresh();
   }
 
@@ -3101,7 +3186,7 @@ if(!document.body){
       var x = document.createElement('button');
       x.type = 'button';
       x.className = 'tab-x';
-      x.textContent = '✕';
+      x.textContent = 'âœ•';
       x.title = 'Close tab';
       x.setAttribute('aria-label', 'Close tab');
       x.addEventListener('click', function (e) {
@@ -3336,7 +3421,7 @@ if(!document.body){
     host.textContent = hostOf(t.url);
     var dot = document.createElement('span');
     dot.className = 'dotsep';
-    dot.textContent = '·';
+    dot.textContent = 'Â·';
     var kind = document.createElement('span');
     kind.textContent = 'text view';
     meta.appendChild(host);
@@ -3375,7 +3460,7 @@ if(!document.body){
     els.readerDoc.textContent = '';
     var status = document.createElement('p');
     status.className = 'reader-status';
-    status.textContent = 'Loading a text version…';
+    status.textContent = 'Loading a text versionâ€¦';
     els.readerDoc.appendChild(status);
 
     fetchReader(url)
@@ -3834,7 +3919,7 @@ if(!document.body){
           if (line.length > 30) { snippet = line; break; }
         }
       }
-      if (snippet.length > 280) snippet = snippet.slice(0, 278) + '…';
+      if (snippet.length > 280) snippet = snippet.slice(0, 278) + 'â€¦';
       if (seen[href]) return;
       seen[href] = true;
 
@@ -3855,7 +3940,7 @@ if(!document.body){
         var box = a.closest('li, article, .result, .g, .b_algo, .web-result, div');
         var snippet = box ? (box.textContent || '').replace(/\s+/g, ' ').trim() : '';
         if (snippet.indexOf(title) === 0) snippet = snippet.slice(title.length).trim();
-        if (snippet.length > 280) snippet = snippet.slice(0, 278) + '…';
+        if (snippet.length > 280) snippet = snippet.slice(0, 278) + 'â€¦';
         if (seen[href]) return;
         seen[href] = true;
         out.push({ title: title.slice(0, 120), url: href, snippet: snippet });
@@ -3979,7 +4064,7 @@ if(!document.body){
 
     var head = document.createElement('p');
     head.className = 'search-count';
-    head.textContent = results.length + ' results for “' + t.query + '” · Saleen Search';
+    head.textContent = results.length + ' results for â€œ' + t.query + 'â€ Â· Saleen Search';
     els.searchList.appendChild(head);
 
     results.forEach(function (r) {
@@ -4015,7 +4100,7 @@ if(!document.body){
     els.searchPane.hidden = false;
     els.frame.hidden = true;
     els.note.textContent = 'Saleen Search';
-    els.pageLoadingText.textContent = 'Searching the web…';
+    els.pageLoadingText.textContent = 'Searching the webâ€¦';
 
     if (els.searchList.dataset.q === q && els.searchList.children.length) {
       els.pageLoading.hidden = true;
@@ -4344,7 +4429,7 @@ if(!document.body){
   function paintPageError(url) {
     els.pageLoading.hidden = true;
     els.frame.hidden = false;
-    els.note.textContent = 'Saleen · ' + hostOf(url);
+    els.note.textContent = 'Saleen Â· ' + hostOf(url);
     els.frame.dataset.url = url;
     els.frame.srcdoc = [
       '<!doctype html><html><head><meta charset="utf-8">',
@@ -4370,8 +4455,8 @@ if(!document.body){
     els.searchPane.hidden = true;
     els.frame.hidden = false;
     els.pageLoading.hidden = false;
-    els.pageLoadingText.textContent = DESKTOP ? 'Opening page…' : 'Opening through Saleen…';
-    els.note.textContent = DESKTOP ? 'Desktop mode · real rendering' : 'Saleen · ' + hostOf(url);
+    els.pageLoadingText.textContent = DESKTOP ? 'Opening pageâ€¦' : 'Opening through Saleenâ€¦';
+    els.note.textContent = DESKTOP ? 'Desktop mode Â· real rendering' : 'Saleen Â· ' + hostOf(url);
 
     if (DESKTOP) {
       if (els.frame.dataset.url !== url) {
@@ -4705,7 +4790,7 @@ if(!document.body){
     ico.setAttribute('aria-hidden', 'true');
     var isSearchLink = link.url.indexOf(SEARCH_URL) === 0;
     ico.textContent = isSearchLink
-      ? '⌕'
+      ? 'âŒ•'
       : (link.name || link.url).replace(/^www\./i, '').charAt(0).toUpperCase();
 
     var text = document.createElement('span');
@@ -4717,7 +4802,7 @@ if(!document.body){
     meta.className = 'link-host';
     var prefix = link.tag || '';
     var where = isSearchLink ? queryOf(link.url) : hostOf(link.url);
-    meta.textContent = prefix ? prefix + ' · ' + where : where;
+    meta.textContent = prefix ? prefix + ' Â· ' + where : where;
     text.appendChild(name);
     text.appendChild(meta);
 
@@ -4730,7 +4815,7 @@ if(!document.body){
       var del = document.createElement('button');
       del.type = 'button';
       del.className = 'link-del';
-      del.textContent = '✕';
+      del.textContent = 'âœ•';
       del.title = 'Remove link';
       del.setAttribute('aria-label', 'Remove ' + (link.name || link.url));
       del.addEventListener('click', function () {
@@ -5310,7 +5395,7 @@ if(!document.body){
     (list || []).forEach(function (ep) {
       var opt = document.createElement('option');
       opt.value = ep.season + ':' + ep.episode;
-      opt.textContent = 'S' + ep.season + ' E' + ep.episode + (ep.name ? ' · ' + ep.name : '');
+      opt.textContent = 'S' + ep.season + ' E' + ep.episode + (ep.name ? ' Â· ' + ep.name : '');
       sel.appendChild(opt);
     });
     if (season) sel.value = season + ':' + episode;
@@ -6945,7 +7030,7 @@ if(!document.body){
       var gameTap = document.createElement('button');
       gameTap.type = 'button';
       gameTap.className = 'game-tap';
-      gameTap.textContent = webgl ? 'Tap to play' : 'Tap to play · WebGL is off';
+      gameTap.textContent = webgl ? 'Tap to play' : 'Tap to play Â· WebGL is off';
       els.gameWrap.appendChild(gameTap);
 
       var gameFull = document.createElement('button');
@@ -7149,7 +7234,7 @@ if(!document.body){
 
   if (els.setForce) els.setForce.addEventListener('click', function () {
     wipeCaches();
-    toast('Updating…');
+    toast('Updatingâ€¦');
     window.setTimeout(function () { window.location.reload(); }, 500);
   });
 
@@ -7183,7 +7268,7 @@ if(!document.body){
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = window.setTimeout(function () { if (ctrl) ctrl.abort(); }, 7000);
     var t0 = window.performance && performance.now ? performance.now() : Date.now();
-    fetch('https://cdn.jsdelivr.net/gh/blunts294/saleen@v20.3/saleen.svg', {
+    fetch('https://cdn.jsdelivr.net/gh/blunts294/saleen@v20.4/saleen.svg', {
       method: 'HEAD', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined
     }).then(function (r) {
       window.clearTimeout(timer);
@@ -7406,7 +7491,7 @@ if(!document.body){
     messages.forEach(function (m) {
       el.log.appendChild(bubble(m.role === 'error' ? 'err' : m.role === 'user' ? 'user' : 'bot', m.content, m.shot));
     });
-    if (busy) el.log.appendChild(bubble('typing', 'Thinking…'));
+    if (busy) el.log.appendChild(bubble('typing', 'Thinkingâ€¦'));
     el.log.classList.toggle('has-msgs', messages.length > 0);
     drawRecent();
     el.log.scrollTop = el.log.scrollHeight;
@@ -7482,7 +7567,7 @@ if(!document.body){
     }).slice(-16).map(function (m) {
       var content = m.content;
       if (m.screen) {
-        content += '\n\n[Screen context — this was read from a screenshot the user shared. ANSWER MODE: if visible choices or a question are present, pick the single best answer. Start with the exact choice/letter/option, then one brief reason. Do not ask clarifying questions.]\n' + m.screen;
+        content += '\n\n[Screen context â€” this was read from a screenshot the user shared. ANSWER MODE: if visible choices or a question are present, pick the single best answer. Start with the exact choice/letter/option, then one brief reason. Do not ask clarifying questions.]\n' + m.screen;
       }
       return { role: m.role, content: content };
     });
@@ -7643,7 +7728,7 @@ if(!document.body){
     try { data = c.toDataURL('image/jpeg', 0.9); } catch (e) { return; }
     previewShot(data);
     pendingCrop = true;
-    if (el.shotText) el.shotText.textContent = 'Highlighted area — asking now';
+    if (el.shotText) el.shotText.textContent = 'Highlighted area â€” asking now';
     closePicker();
     el.input.value = 'Pick the best answer in the highlighted question. Start with the exact choice, then one short reason.';
     autosize();
@@ -7757,7 +7842,7 @@ if(!document.body){
         langPath: 'https://tessdata.projectnaptha.com/4.0.0',
         logger: function (m) {
           if (m && m.status === 'recognizing text' && el.shotText) {
-            el.shotText.textContent = 'Reading screen… ' + Math.round((m.progress || 0) * 100) + '%';
+            el.shotText.textContent = 'Reading screenâ€¦ ' + Math.round((m.progress || 0) * 100) + '%';
           }
         }
       });
@@ -8101,7 +8186,7 @@ if(!document.body){
       var epSel = el('select', 'sp-ep');
       epSel.setAttribute('aria-label', 'Episode');
       tvState.episodes.forEach(function (ep) {
-        var opt = el('option', '', 'S' + ep.season + ' E' + ep.episode + (ep.name ? ' · ' + ep.name : ''));
+        var opt = el('option', '', 'S' + ep.season + ' E' + ep.episode + (ep.name ? ' Â· ' + ep.name : ''));
         opt.value = ep.season + ':' + ep.episode;
         epSel.appendChild(opt);
       });
@@ -8198,7 +8283,7 @@ if(!document.body){
 
     titleEl.textContent = lastPick.name || 'Now playing';
     subEl.textContent = [lastPick.year, lastPick.rating ? lastPick.rating + '/10' : '', 'ENGLISH']
-      .filter(Boolean).join('  ·  ');
+      .filter(Boolean).join('  Â·  ');
 
     function setIcon(btn, name) {
       while (btn.firstChild) btn.removeChild(btn.firstChild);
